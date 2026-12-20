@@ -100,8 +100,6 @@ function uploadForm(): string
 </form>';
 }
 
-const IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif'];
-
 function galleryGrid(array $items): string
 {
     if (!$items) return '<p class="board__empty">Пока пусто. Загрузите первое изображение — оно появится на доске после приёма.</p>';

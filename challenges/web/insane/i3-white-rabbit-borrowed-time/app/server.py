@@ -16,7 +16,7 @@ Reaching that requires chaining two linked logic defects:
      *latest* revision at the launch tick and runs that, without re-checking anything.
 
 Neither bug alone wins: the ticket authorizes only the safe program, and the executor is only
-reachable through the queue. See solution/WRITEUP.md.
+reachable through the queue. See writeups/magic-city-web/i3.md in the repository.
 
 Single process, in-memory state, one uvicorn worker — the container is run per team, so there
 is no shared database to serialize writes (that, per the brief, would only mask the race).
