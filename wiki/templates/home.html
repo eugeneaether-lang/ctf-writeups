@@ -57,12 +57,13 @@
       {% for key, group in groups.items() if not section or key == section %}
       {% for doc in group.docs %}
       <div class="row" data-cat="{{ group.name|lower }}" data-search="{{ group.name }} {{ group.venue }} {{ doc.file.stem }} {{ doc.alias }}">
-        <a href="{{ url_for('read', key=doc.id) }}">
+        <a class="entry" href="{{ url_for('read', key=doc.id) }}">
           {% if section %}{{ icon('file-text') }}
           {% else %}<span class="category">{{ icon(symbols.get(group.name|lower, 'folder')) }} {{ group.name }}</span>{% endif %}
           <strong>{% if doc.code %}<b>{{ doc.code }}</b> {% endif %}{{ doc.title }}</strong>
           <span class="format">{{ 'PDF' if doc.pdf else 'MD' }}</span>
         </a>
+        {{ source(doc, compact=true) }}
         {{ bookmark(doc) }}
       </div>
       {% endfor %}

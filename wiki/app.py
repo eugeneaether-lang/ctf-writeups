@@ -50,8 +50,26 @@ def documents(folder):
             yield path.name, path
 
 
+def source_index():
+    """Match challenges/<category>/<level>/<code>-<name> without guessing between duplicates."""
+    sources = {}
+    for task in (ROOT.parent / "challenges").glob("*/*/*"):
+        if not task.is_dir() or task.resolve() != task:
+            continue
+        category = task.parent.parent.name.casefold()
+        name = task.name.casefold()
+        code = name.partition("-")[0]
+        keys = {name, code} if re.fullmatch(r"[a-z]\d+", code) else {name}
+        url = f"{REPO}/tree/main/{quote(task.relative_to(ROOT.parent).as_posix())}"
+        for key in keys:
+            pair = (category, key)
+            sources[pair] = None if pair in sources else url
+    return sources
+
+
 def catalog():
     _, names = index(ROOT)
+    sources = source_index()
     groups = {}
     positions = {name: i for i, name in enumerate(names)}
     folders = (p for p in children(ROOT) if p.is_dir())
@@ -64,13 +82,14 @@ def catalog():
         for key, path in documents(folder):
             code = path.stem.upper() if re.fullmatch(r"[a-zA-Z]\d+", path.stem) else ""
             title = path.stem if path.name == key else key
+            source = sources.get((name.casefold(), title.casefold()))
             if path.suffix.lower() == ".md":
                 with path.open(encoding="utf-8-sig", errors="replace") as f:
                     line = f.readline().strip()
                     if line.startswith("# "):
                         title = line[2:]
             items.append(dict(id=path.relative_to(ROOT).as_posix(), file=path, key=key,
-                              title=labels.get(key, title), alias=title, code=code,
+                              title=labels.get(key, title), alias=title, code=code, source=source,
                               pdf=path.suffix.lower() == ".pdf"))
         if items or "Внешние сервисы" in text:
             order = {key: i for i, key in enumerate(labels)}

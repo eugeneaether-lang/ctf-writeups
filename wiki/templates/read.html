@@ -5,6 +5,7 @@
     <a href="{{ url_for('home') }}">Каталог</a> {{ icon('chevron-right') }}
     <a href="{{ url_for('home', category=section) }}">{{ group.name }}</a> {{ icon('chevron-right') }}
     <strong>{{ doc.code }} {{ doc.title }}</strong>
+    {{ source(doc) }}
     {{ bookmark(doc) }}
   </nav>
   {% if doc.pdf %}

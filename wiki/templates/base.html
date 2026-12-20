@@ -5,6 +5,14 @@
   <button class="bookmark" data-id="{{ doc.id }}" type="button" aria-pressed="false"
           aria-label="В избранное · {{ doc.title }}" title="В избранное">{{ icon('bookmark') }}</button>
 {%- endmacro %}
+{% macro source(doc, compact=false) -%}
+  {% if doc.source %}
+  <a class="source" href="{{ doc.source }}" target="_blank" rel="noopener"
+     aria-label="Исходники задания «{{ doc.title }}» на GitHub" title="Исходники на GitHub">
+    {{ icon('folder') }}{% if not compact %}<span>Исходники</span>{% endif %}
+  </a>
+  {% endif %}
+{%- endmacro %}
 <!doctype html>
 <html lang="ru" data-type="software">
 <head>

@@ -112,9 +112,11 @@ output:not(:empty) { color: var(--muted); font: 14px var(--mono); background: #1
 .list { border-top: 1px solid var(--line) }
 .row { border-bottom: 1px solid var(--line); padding: 0 12px; gap: 20px }
 .row:hover { background: var(--surface) }
-.row a { flex: 1; min-height: 70px; padding: 10px 0; gap: 20px; min-width: 0; overflow-wrap: anywhere }
+.row .entry { flex: 1; min-height: 70px; padding: 10px 0; gap: 20px; min-width: 0; overflow-wrap: anywhere }
 .row strong { font-weight: 550; font-size: 18px }
-.row a > .icon { color: var(--accent) }
+.entry > .icon { color: var(--accent) }
+.source { min-width: 44px; min-height: 44px; justify-content: center; color: var(--muted) }
+.source:hover, .source:focus-visible { color: var(--cyan) }
 .row a:hover strong { color: var(--accent) }
 .category { min-width: 142px; color: var(--accent); font: 15px var(--mono) }
 .format, .row b { color: var(--muted); font: 14px var(--mono) }
@@ -128,8 +130,8 @@ output:not(:empty) { color: var(--muted); font: 14px var(--mono); background: #1
 .reader { max-width: 1120px; padding: 24px 0 60px }
 .crumbs { padding-bottom: 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 15px }
 .crumbs a { min-height: 44px }
-.crumbs strong { font-weight: 500; color: #eaf0f8; overflow-wrap: anywhere }
-.crumbs .bookmark, .next { margin-left: auto }
+.crumbs strong { margin-right: auto; font-weight: 500; color: #eaf0f8; overflow-wrap: anywhere }
+.next { margin-left: auto }
 .paper { display: grid; grid-template-columns: minmax(0, 1fr) 24%; gap: 5%; margin-top: 36px }
 .toc { grid-area: 1/2; position: sticky; align-self: start; top: 30px; color: var(--muted); font-size: 15px; max-height: 85vh; overflow: auto; overflow-wrap: anywhere }
 summary { color: white; cursor: pointer; margin-bottom: 12px; font-weight: 550 }
@@ -188,7 +190,7 @@ iframe { width: 100%; height: 80vh; border: 1px solid var(--line); border-radius
   input { padding-right: 12px }
   .hero h1 { max-width: 52vw; font-size: 38px }
   .search { max-width: 470px; font-size: 16px }
-  .row, .row a { gap: 10px; padding-inline: 0 }
+  .row, .row .entry { gap: 10px; padding-inline: 0 }
   .category { min-width: 118px }
 }
 @media (max-width: 680px) {
@@ -218,13 +220,14 @@ iframe { width: 100%; height: 80vh; border: 1px solid var(--line); border-radius
   .location { padding: 21px; min-height: 154px }
   .location p { max-width: 55% }
   .art { width: 44%; max-width: 144px; right: 8px }
-  .row a { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 14px 0 }
+  .row .entry { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 14px 0 }
   .category, .format { font-size: 12px }
   .row strong { grid-area: 2/1/3/3; font-size: 16px }
-  .row a:has(> .icon) { display: flex }
+  .row .entry:has(> .icon) { display: flex }
   .crumbs { gap: 5px; font-size: 13px }
   .crumbs .icon { width: 14px }
-  .bookmark .icon { width: 19px }
+  .source span { display: none }
+  .source .icon, .bookmark .icon { width: 19px; height: 19px }
   .reader { padding-top: 10px }
   article { font-size: 16px }
   article h2 { font-size: 24px }

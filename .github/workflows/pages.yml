@@ -2,7 +2,7 @@ name: BSUIR CTF Wiki
 on:
   push:
     branches: [main]
-    paths: [wiki/**, writeups/**, .github/workflows/pages.yml]
+    paths: [wiki/**, writeups/**, challenges/**, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
