@@ -2,10 +2,11 @@
 import os
 import re
 import sys
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
-from flask import Flask, abort, make_response, render_template, request, send_file, url_for
+from flask import Flask, abort, jsonify, make_response, render_template, request, send_file, url_for
 from markdown_it import MarkdownIt
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
@@ -14,9 +15,21 @@ from pygments.util import ClassNotFound
 from waitress import serve
 
 app = Flask(__name__)
+app.json.ensure_ascii = False
 ROOT = Path(__file__).resolve().parents[1] / "writeups"
-REPO = "https://github.com/kotru21/ctf-writeups"
+OWNER, PROJECT = os.environ.get("GITHUB_REPOSITORY", "kotru21/ctf-writeups").split("/")
+REPO = f"https://github.com/{OWNER}/{PROJECT}"
 PLATFORM = "https://bsuirctf.by/"
+SITE = "BSUIR CTF"
+THEME = "#060912"
+app.jinja_env.globals.update(site=SITE, event=f"{SITE} 2026", theme=THEME)
+
+
+@app.template_global()
+def asset(filename):
+    """Invalidate cached styles and scripts only when the file changes."""
+    version = sha256((Path(app.static_folder) / filename).read_bytes()).hexdigest()[:12]
+    return url_for("static", filename=filename) + "?v=" + version
 
 
 def children(folder):
@@ -186,12 +199,36 @@ def pdf(key):
     abort(404)
 
 
+@app.get("/site.webmanifest")
+def manifest():
+    home = url_for("home")
+    response = jsonify(
+        name=f"Библиотека райтапов — {SITE}", short_name=SITE, lang="ru",
+        id=home, start_url=home, scope=home, display="standalone",
+        background_color=THEME, theme_color=THEME,
+        icons=[dict(src=url_for("static", filename=f"brand/icon-{size}.png"),
+                    sizes=f"{size}x{size}", type="image/png") for size in (192, 512)])
+    response.mimetype = "application/manifest+json"
+    return response
+
+
+@app.get("/sitemap.xml")
+def sitemap():
+    urls = [url_for("home", _external=True), url_for("home", view="list", _external=True)]
+    for category, group in catalog().items():
+        if group["docs"]:
+            urls.append(url_for("home", category=category, _external=True))
+            urls.extend(url_for("read", key=doc["id"], _external=True) for doc in group["docs"])
+    return app.response_class(render_template("sitemap.xml", urls=urls), mimetype="application/xml")
+
+
 if __name__ == "__main__":
     if "--pages" in sys.argv:
         from flask_frozen import Freezer
 
-        app.config.update(FREEZER_BASE_URL="https://kotru21.github.io/ctf-writeups/",
-                          FREEZER_DESTINATION=ROOT.parent / "scratch/pages/ctf-writeups")
+        base_url = os.environ.get("PAGES_URL", f"https://{OWNER.lower()}.github.io/{PROJECT}/")
+        app.config.update(FREEZER_BASE_URL=base_url.rstrip("/") + "/",
+                          FREEZER_DESTINATION=ROOT.parent / "scratch/pages" / PROJECT)
         Freezer(app).freeze()
     else:
         serve(app, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "8000")))

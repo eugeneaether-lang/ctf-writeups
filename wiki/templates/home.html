@@ -5,7 +5,7 @@
 {% set grid = not section and not view %}
 <section class="hero">
   <div class="wrap"><div class="hero-text">
-    <div class="eyebrow">DataCity <span>//</span> BSUIR CTF 2026</div>
+    <div class="eyebrow">DataCity <span>//</span> {{ event }}</div>
     <h1>Библиотека райтапов<span aria-hidden="true">_</span></h1>
     <div id="stats">
       {{ icon('file-text') }} {{ total | plural }} <i></i>
@@ -61,7 +61,7 @@
         <a class="entry" href="{{ url_for('read', key=doc.id) }}">
           {% if section %}{{ icon('file-text') }}
           {% else %}<span class="category">{{ icon(symbols.get(group.name|lower, 'folder')) }} {{ group.name }}</span>{% endif %}
-          <strong>{% if doc.code %}<b>{{ doc.code }}</b> {% endif %}{{ doc.title }}</strong>
+          {% if doc.code %}<b>{{ doc.code }}</b> {% endif %}<strong>{{ doc.title }}</strong>
           <span class="format">{{ 'PDF' if doc.pdf else 'MD' }}</span>
         </a>
         {{ source(doc, compact=true) }}

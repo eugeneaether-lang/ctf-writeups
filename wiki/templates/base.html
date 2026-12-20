@@ -14,40 +14,32 @@
   {% endif %}
 {%- endmacro %}
 <!doctype html>
-<html lang="ru" data-type="software">
+<html lang="ru" prefix="og: https://ogp.me/ns#">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060912">
-  <meta name="page-type" content="software">
-  <meta name="site-kind" content="software">
-  {% set page = doc.title ~ ' · ' ~ group.name if doc else groups[section].name if section else
-                'Избранное' if view == 'saved' else 'Все райтапы' if view == 'list' else 'Библиотека райтапов' %}
-  {% set title = page ~ ' — BSUIR CTF' %}
-  {% set description = 'Райтапы BSUIR CTF 2026 по направлениям и площадкам DataCity.' %}
-  <title>{{ title }}</title>
-  <meta name="description" content="{{ description }}">
-  <meta property="og:title" content="{{ title }}">
-  <meta property="og:description" content="{{ description }}">
-  <meta property="og:type" content="{{ 'article' if doc else 'website' }}">
-  <meta property="og:image" content="{{ url_for('static', filename='datacity.webp', _external=true) }}">
-  <link rel="icon" href="{{ url_for('static', filename='brand/bsuir-ctf-favicon.svg') }}">
-  {% for font in ('golostext', 'exo2') %}
+  <meta name="theme-color" content="{{ theme }}">
+  {% include "metadata.html" %}
+  <link rel="icon" type="image/png" sizes="96x96" href="{{ url_for('static', filename='brand/favicon-96.png') }}">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="{{ url_for('static', filename='brand/bsuir-ctf-favicon.svg') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='brand/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('manifest') }}">
+  <link rel="stylesheet" href="{{ asset('wiki.css') }}">
+  {% for font in ('golostext', 'exo2') if not (doc and doc.pdf and font == 'exo2') %}
   <link rel="preload" href="{{ url_for('static', filename='fonts/' ~ font ~ '.woff2') }}" as="font" type="font/woff2" crossorigin>
   {% endfor %}
   {% if not doc %}
-  <link rel="preload" href="{{ url_for('static', filename='datacity.webp') }}" as="image">
+  <link rel="preload" href="{{ url_for('static', filename='datacity.webp') }}" as="image" fetchpriority="high">
   <script>if (new URLSearchParams(location.search).get('q')) document.documentElement.classList.add('filtering')</script>
   {% endif %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='wiki.css') }}">
-  <script defer src="{{ url_for('static', filename='wiki.js') }}" onerror="document.documentElement.classList.remove('filtering')"></script>
+  <script defer src="{{ asset('wiki.js') }}" onerror="document.documentElement.classList.remove('filtering')"></script>
 </head>
 <body>
   <header class="nav">
     <nav class="wrap" aria-label="Основное меню">
       <a class="skip" href="#main">К содержимому</a>
-      <a class="brand" href="{{ url_for('home') }}" translate="no">
-        <img width="165" height="20" src="{{ url_for('static', filename='brand/bsuir-ctf.svg') }}" alt="BSUIR CTF">
+      <a class="brand" href="{{ url_for('home') }}" translate="no" draggable="false">
+        <img width="165" height="20" src="{{ url_for('static', filename='brand/bsuir-ctf.svg') }}" alt="{{ site }}" draggable="false">
         <span>Wiki</span>
       </a>
       <a class="tab" href="{{ url_for('home') }}" {% if view != 'saved' %}aria-current="page"{% endif %} aria-label="Каталог">

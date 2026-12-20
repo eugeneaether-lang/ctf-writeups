@@ -3,7 +3,7 @@ const root = $('.brand').pathname
 const main = $('#main')
 let renderedPath = location.pathname
 let saved = new Set()
-let search, rows, original, headings = [], activeSection
+let search, rows, original, lastRefresh, headings = [], activeSection
 const scrollAreas = new ResizeObserver(entries => {
   for (const {target} of entries) {
     if (target.scrollWidth > target.clientWidth) target.tabIndex = 0
@@ -131,12 +131,23 @@ function initPage() {
   requestAnimationFrame(markSection)
 }
 
-async function fetchPage(url, options) {
+async function fetchHTML(url, options) {
   const response = await fetch(url, options)
   if (!response.ok) throw new Error(response.status)
-  const page = new DOMParser().parseFromString(await response.text(), 'text/html')
+  return response.text()
+}
+
+function parsePage(html) {
+  const page = new DOMParser().parseFromString(html, 'text/html')
   if (!page.querySelector('#main')) throw new Error('Missing page content')
   return page
+}
+
+function updateMetadata(page) {
+  const tags = 'link[rel=canonical], meta[name=robots], meta[name=description], meta[property^="og:"], meta[name^="twitter:"], script[type="application/ld+json"]'
+  document.title = page.title
+  document.head.querySelectorAll(tags).forEach(node => node.remove())
+  document.head.append(...page.head.querySelectorAll(tags))
 }
 
 function updateCatalog(page) {
@@ -169,15 +180,17 @@ window.navigation?.addEventListener('navigate', event => {
     main.inert = true
     event.signal.onabort = () => { main.inert = false }
     try {
-      const page = await fetchPage(url.pathname, {signal: event.signal})
+      const html = await fetchHTML(url.pathname, {signal: event.signal})
       if (event.signal.aborted) return
+      const page = parsePage(html)
       if (search && page.querySelector('#catalog')) {
         updateCatalog(page)
       } else {
         main.replaceChildren(...page.querySelector('#main').children)
       }
       renderedPath = url.pathname
-      document.title = page.title
+      lastRefresh = $('#catalog') ? html : null
+      updateMetadata(page)
       const current = $('.tab[aria-current]')
       const href = page.querySelector('.tab[aria-current]').getAttribute('href')
       if (current.getAttribute('href') !== href) {
@@ -202,11 +215,15 @@ async function refresh() {
   const catalog = $('#catalog')
   if (!catalog || document.hidden || window.navigation?.transition) return
   try {
-    const page = await fetchPage(location.pathname, {cache: 'no-cache'})
+    const html = await fetchHTML(location.pathname, {cache: 'no-cache'})
+    if (html === lastRefresh || catalog !== $('#catalog') || window.navigation?.transition) return
+    const page = parsePage(html)
     const next = page.querySelector('#catalog')
-    if (!next || catalog !== $('#catalog') || window.navigation?.transition) return
+    if (!next) return
+    lastRefresh = html
     const focus = document.activeElement
     if (!updateCatalog(page)) return
+    updateMetadata(page)
     initPage()
     if (!focus.isConnected) {
       const target = focus.matches('.bookmark') ? '[data-id="' + CSS.escape(focus.dataset.id) + '"]'

@@ -1,0 +1,53 @@
+{% set canonical = url_for(request.endpoint, _external=true, **request.view_args) -%}
+{% set cover = url_for('static', filename='brand/share.jpg', _external=true) -%}
+{% set alt = 'Библиотека райтапов ' ~ site ~ ' на фоне ночного города DataCity' -%}
+{% if doc %}
+  {% set name = (doc.code ~ ' ' ~ doc.title)|trim %}
+  {% set page = name ~ ' · ' ~ group.name %}
+  {% set description = 'Разбор задания «' ~ name ~ '» по направлению ' ~ group.name ~ ' на ' ~ event ~ '. '
+      ~ ('Площадка DataCity — ' ~ group.venue ~ '. ' if group.venue else '')
+      ~ ('Откройте или скачайте райтап в PDF.' if doc.pdf else 'Читайте разбор с оглавлением.' if toc else 'Читайте разбор задания онлайн.') %}
+{% elif section %}
+  {% set category = groups[section] %}
+  {% set page = 'Райтапы ' ~ category.name %}
+  {% set description = category.name ~ ' на ' ~ event ~ ' — ' ~ category.docs|length|plural ~ '. '
+      ~ ('Площадка DataCity — ' ~ category.venue ~ '. ' if category.venue else '')
+      ~ 'Найдите задание по названию или коду и сохраните разбор в избранном.' %}
+{% elif view == 'saved' %}
+  {% set page = 'Избранное' %}
+  {% set description = 'Райтапы ' ~ event ~ ', которые вы сохранили в этом браузере. Найдите нужное задание по названию или коду, чтобы вернуться к разбору.' %}
+{% elif view == 'list' %}
+  {% set page = 'Все райтапы' %}
+  {% set description = 'Все разборы заданий ' ~ event ~ ' в одном списке. Ищите по коду, названию или направлению и добавляйте нужные райтапы в избранное.' %}
+{% else %}
+  {% set page = 'Библиотека райтапов' %}
+  {% set description = total|plural ~ ' по заданиям ' ~ event ~ ' на площадках DataCity. Ищите по названию, коду или направлению, читайте разборы онлайн и сохраняйте в избранное.' %}
+{% endif -%}
+{% set title = page ~ ' — ' ~ event -%}
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  <meta name="robots" content="{{ 'noindex,follow' if view == 'saved' else 'max-image-preview:large' }}">
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:type" content="{{ 'article' if doc else 'website' }}">
+  <meta property="og:site_name" content="{{ site }}">
+  <meta property="og:locale" content="ru_BY">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:image" content="{{ cover }}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ alt }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ title }}">
+  <meta name="twitter:description" content="{{ description }}">
+  <meta name="twitter:image" content="{{ cover }}">
+  <meta name="twitter:image:alt" content="{{ alt }}">
+  <script type="application/ld+json">{{ {
+    "@context": "https://schema.org",
+    "@type": "TechArticle" if doc else "CollectionPage",
+    "name": title, "url": canonical, "description": description,
+    "inLanguage": "ru", "image": cover,
+    "isPartOf": {"@type": "WebSite", "name": site, "url": url_for('home', _external=true)}
+  } | tojson }}</script>
