@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Управление локальными заданиями BSUIR CTF 2026. Только стандартная библиотека."""
+import argparse
+import getpass
+import hashlib
+import os
+from pathlib import Path
+import secrets
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent
+STATE = ROOT / "scratch"
+# У разных клонов свои контейнеры и тома, даже при одинаковом коде задания.
+PROJECT = "bsuir-web-2026-" + hashlib.sha256(os.fsencode(ROOT)).hexdigest()[:10]
+TASKS = {}
+for tier in ("easy", "medium", "hard", "insane"):
+    for file in sorted((ROOT / "challenges" / tier).glob("*/docker-compose.yml")):
+        TASKS[file.parent.name.split("-")[0]] = file
+
+
+def local_env(code):
+    """Создаём файл один раз, чтобы повторный up сохранял ответ."""
+    STATE.mkdir(mode=0o700, exist_ok=True)
+    path = STATE / (code + ".env")
+    try:
+        with path.open("x", encoding="ascii") as stream:
+            path.chmod(0o600)
+            print("CTF_LOCAL_FLAG=DataCity{" + secrets.token_hex(16) + "}", file=stream)
+            if code == "h2":
+                print("CTF_BOT_SECRET=" + secrets.token_hex(32), file=stream)
+            if code == "i2":
+                print("CTF_CRM_PASSWORD=" + secrets.token_hex(32), file=stream)
+    except FileExistsError:
+        pass
+    return path
+
+
+def compose(code, env_file, *args, port=None, capture=False):
+    env = os.environ.copy()
+    # Не наследуем настройки другого проекта из терминала.
+    for key in ("CTF_PORT", "CTF_LOCAL_FLAG", "CTF_BOT_SECRET", "CTF_CRM_PASSWORD"):
+        env.pop(key, None)
+    if port is not None:
+        env["CTF_PORT"] = str(port)
+    return subprocess.run(
+        ["docker", "compose", "-p", PROJECT + "-" + code, "--env-file", str(env_file),
+         "-f", str(TASKS[code]), *args],
+        cwd=ROOT, env=env, check=True, text=True, stdout=subprocess.PIPE if capture else None,
+    ).stdout
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    commands = cli.add_subparsers(dest="action", required=True)
+    commands.add_parser("list", help="показать задания")
+    for name, desc in [
+        ("up", "собрать и запустить"), ("status", "показать состояние и порты"),
+        ("logs", "показать последние сообщения"), ("check", "сверить ответ локально"),
+        ("down", "удалить контейнеры, тома и локальный ответ задания"),
+    ]:
+        cmd = commands.add_parser(name, help=desc)
+        cmd.add_argument("code", type=str.lower, choices=TASKS, metavar="ID")
+        if name == "up":
+            cmd.add_argument("--port", type=int, help="другой порт на 127.0.0.1")
+    args = cli.parse_args()
+    if args.action == "list":
+        for code, file in TASKS.items():
+            title = file.with_name("README.md").read_text(encoding="utf-8").splitlines()[0]
+            print(f"{code.upper()}  {file.parent.parent.name:7}  {title.lstrip('# ')}")
+        return 0
+
+    code = args.code
+    path = STATE / (code + ".env")
+    if args.action == "up":
+        if args.port is not None and not 1024 <= args.port <= 65535:
+            cli.error("укажите порт от 1024 до 65535")
+        path = local_env(code)
+        compose(code, path, "up", "--build", "--detach", "--wait", "--wait-timeout", "240", port=args.port)
+        target = "3000" if code == "m3" else "8080"
+        address = compose(code, path, "port", "app", target, port=args.port, capture=True)
+        print(f"Открыть в браузере → http://{address.strip()}/")
+    elif not path.is_file():
+        cli.error(f"нет локального экземпляра {code.upper()}. Сначала выполните ./ctf up {code}")
+    elif args.action == "status":
+        compose(code, path, "ps", "--all")
+    elif args.action == "logs":
+        compose(code, path, "logs", "--tail", "100")
+    elif args.action == "down":
+        compose(code, path, "down", "--volumes")
+        path.unlink()
+    elif args.action == "check":
+        lines = path.read_text(encoding="ascii").splitlines()
+        expected = next((line.partition("=")[2] for line in lines if line.startswith("CTF_LOCAL_FLAG=")), "")
+        if not expected:
+            cli.error(f"отсутствует локальный ответ в {path.name}")
+        answer = getpass.getpass("Ответ (ввод скрыт) → ") if sys.stdin.isatty() else input()
+        if answer.strip() != expected:
+            print("Ответ не совпал.")
+            return 1
+        print("Верно!")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except subprocess.CalledProcessError as error:
+        sys.exit(error.returncode)
+    except (OSError, EOFError) as error:
+        sys.exit(str(error))
+    except KeyboardInterrupt:
+        sys.exit(130)

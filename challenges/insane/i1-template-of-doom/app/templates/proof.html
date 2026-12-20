@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Контрольный тираж{% endblock %}
+{% block main %}
+<nav class="work-nav" aria-label="Разделы типографии"><a href="/">Редактор письма</a><a href="/proof/manifest">Завтрашняя ведомость</a></nav>
+<div class="work-heading"><h1>Контрольный тираж</h1>
+  <p>Заказ Ивана Рудого · два конверта</p>
+</div>
+<div class="press-desk">
+  <section class="press-run" aria-labelledby="press"><h2 id="press">Пробная печать</h2>
+    <form method="post" action="/proof#press">
+      <label for="order">Очередь конвертов</label>
+      <input id="order" name="order" value="{{ order }}" maxlength="160" required autocomplete="off" spellcheck="false"
+             aria-describedby="order-help{% if error %} order-error{% endif %}" {% if error %}aria-invalid="true"{% endif %}>
+      <small id="order-help">Формат — станок/абонент. До 16 записей через пробел. <a href="#book">Адресная книга</a></small>
+      {% if error %}<p class="field-error" id="order-error" role="alert">{{ error }}</p>{% endif %}
+      <button name="action" value="print">Напечатать пробы</button>
+    </form>
+    {% if rows %}
+    <form id="swap" method="post" action="/proof#prints">
+      <input type="hidden" name="order" value="{{ order }}"><input type="hidden" name="action" value="swap">
+    </form>
+    <div class="impressions" id="prints"><h2>Пробные оттиски</h2>
+      <ol>{% for (press, number), printed in rows %}{% set person = roster[number] %}
+        <li><div><span>Станок {{ press }} · № {{ number }} · форма П-01, ред. 1 · {{ person[0] }} {{ person[1] }}</span>
+          <p class="printed">Здравствуйте, {{ printed }}!</p></div>
+          {% if not loop.first %}<button form="swap" name="position" value="{{ loop.index }}" class="move"
+            aria-label="Переставить конверт {{ loop.index }} на место {{ loop.index - 1 }}">На место {{ loop.index - 1 }}</button>{% endif %}
+        </li>
+      {% endfor %}</ol>
+    </div>
+    {% endif %}
+    <p class="next-step"><a href="/proof/manifest">Проверить завтрашний тираж</a></p>
+  </section>
+  <section class="press-book" aria-labelledby="book"><h2 id="book">Адресная книга</h2>
+    <table><thead><tr><th>№</th><th>Абонент</th><th>Ящик</th></tr></thead><tbody>
+    {% for number, person in roster.items() %}
+      <tr><td>{{ number }}</td><td>
+        {% if number in editable %}<a href="/?recipient={{ number }}#letter-preview">{{ person[0] }} {{ person[1] }}</a>
+        {% else %}{{ person[0] }} {{ person[1] }}<br><small>Только для чтения</small>{% endif %}
+      </td><td>{{ person[2] }}<wbr>@post.example</td></tr>
+    {% endfor %}
+    </tbody></table>
+  </section>
+</div>
+{% endblock %}

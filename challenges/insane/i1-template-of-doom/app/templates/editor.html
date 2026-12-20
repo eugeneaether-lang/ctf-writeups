@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Редактор письма{% endblock %}
+{% block scripts %}<script src="/static/app.js?v=2.0.0" defer></script>{% endblock %}
+{% block main %}
+<section class="recipient-editor" aria-labelledby="editor-title">
+  <div class="editor-heading">
+    <h1 id="editor-title">Приветственное письмо</h1>
+    <p>«На предпросмотре моё имя. В письме меня называют Анной». <a href="/?recipient=27#letter-preview">Иван Рудый, абонент № 27</a></p>
+  </div>
+  <form method="post" action="/preview" class="recipient-form" data-preview-form novalidate>
+    <div class="recipient-field">
+      <label for="name">Имя получателя</label>
+      <input id="name" name="name" value="{{ name }}" maxlength="2000" required
+             autocomplete="off" spellcheck="false"
+             aria-describedby="preview-state{% if error %} name-error{% endif %}"
+             {% if state != 'sample' %}autofocus{% endif %} {% if error %}aria-invalid="true"{% endif %}>
+    </div>
+    <button type="submit" data-submit>Обновить предпросмотр</button>
+    {% if error %}<p class="field-error" id="name-error" role="alert">{{ error }}</p>{% endif %}
+  </form>
+  <nav class="editor-help" aria-label="Пробная печать">
+    <a href="/proof">Восстановить тираж из обращения</a>
+    {% if number %}<a href="/proof?recipient={{ number }}">Заказать одну пробу для № {{ number }}</a>{% endif %}
+  </nav>
+</section>
+<section class="preview-area" aria-label="Предпросмотр письма">
+  {% set titles = {'sample': 'Образец письма', 'ready': 'Предпросмотр обновлён', 'error': 'Предпросмотр не обновлён'} %}
+  <div class="preview-caption"><p class="preview-state preview-state--{{ state }}" id="preview-state" role="status">{{ titles[state] }}</p></div>
+  <article class="letter" id="letter-preview" tabindex="-1" aria-label="{{ titles[state] }}">
+    {% if error %}
+    <div class="unavailable-preview"><h2>Письмо пока не сформировано</h2><a href="#name">Исправить имя получателя</a></div>
+    {% else %}
+    <div class="letter-envelope"><dl>
+      <div><dt>Кому</dt><dd>
+        {% if number %}{{ name }} {{ person[1] }} · {{ person[2] }}@post.example
+        {% elif name and name|length > 96 %}<details class="recipient-details"><summary>{{ name[:72] }}…</summary><p>{{ name }}</p></details>
+        {% else %}{{ name or 'Получатель не указан' }}{% endif %}
+      </dd></div>
+      <div><dt>Тема</dt><dd>Добро пожаловать в «Вѣстникъ»</dd></div>
+    </dl></div>
+    <div class="letter-body">
+      <h2>Добро пожаловать</h2>
+      <p class="preview">Здравствуйте, {% if state == 'ready' %}{{ printed }}{% else %}<i>имя получателя</i>{% endif %}! Спасибо, что подписались на рассылку «Вѣстникъ».</p>
+      <p class="sign">С уважением,<br>редакция «Вѣстника»</p>
+    </div>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

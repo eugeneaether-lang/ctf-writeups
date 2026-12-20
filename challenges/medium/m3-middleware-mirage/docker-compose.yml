@@ -1,0 +1,24 @@
+name: bsuir-web-2026-m3
+services:
+  app:
+    build: .
+    ports:
+    - 127.0.0.1:${CTF_PORT:-18103}:3000
+    environment:
+      FLAG: ${CTF_LOCAL_FLAG:?Run ./ctf up m3 from the repository root}
+    read_only: true
+    volumes:
+    - /run
+    tmpfs:
+    - /tmp
+    - /app/.next/cache
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          pids: 64
+          cpus: '0.75'
+          memory: 384m

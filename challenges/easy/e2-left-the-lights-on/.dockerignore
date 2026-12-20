@@ -1,0 +1,8 @@
+.flag
+*.local.flag
+.git
+.gitignore
+README.md
+docker-compose.yml
+.env*
+**/.env*

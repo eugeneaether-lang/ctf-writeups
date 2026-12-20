@@ -1,0 +1,18 @@
+{
+  "name": "kopilka-partner-api",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Копилка — partner GraphQL API (BSUIR CTF 2026 / H3)",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" },
+  "overrides": {
+    "@graphql-tools/utils": "12.0.2"
+  },
+  "dependencies": {
+    "@as-integrations/express4": "1.1.2",
+    "@apollo/server": "5.5.5",
+    "cors": "2.8.6",
+    "express": "4.22.3",
+    "graphql": "16.15.0"
+  }
+}

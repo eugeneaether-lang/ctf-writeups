@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ХРОНОТОПЪ · пульт обслуживания сервопривода</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="preload" href="/static/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/app.css?v=4">
+</head>
+<body>
+<a class="skip-link" href="#controls">Къ управленію стендомъ</a>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand__glyph" aria-hidden="true"></span>
+    <h1 class="brand__name">ХРОНОТОПЪ</h1>
+    <span class="brand__sub">пультъ обслуживанія · сервоприводъ «Б. Кроликъ»</span>
+    <span id="m-connection" class="connection connection--pending" role="status">соединеніе…</span>
+  </div>
+  <dl class="topbar__meta">
+    <div><dt>стендъ</dt><dd id="m-device">WR-—</dd></div>
+    <div><dt>раундъ</dt><dd id="m-round">—</dd></div>
+    <div><dt>попытка</dt><dd id="m-timer" class="t-idle">не начата</dd></div>
+    <div><dt>статусъ</dt><dd><span id="m-status" class="pill pill--idle">ожиданіе</span></dd></div>
+  </dl>
+  <nav class="workspace-nav" aria-label="Раздѣлы стенда">
+    <a href="#scene-panel">Модель</a>
+    <a href="#controls">Управленіе</a>
+    <a href="#diagnostics">Діагностика</a>
+  </nav>
+</header>
+
+<main class="stage">
+  <!-- LEFT: controls -->
+  <aside id="controls" class="rail" aria-label="Органы управления" tabindex="-1">
+    <section class="panel">
+      <h2 class="panel__h">Попытка</h2>
+      <p class="panel__note">Для пріёмки оба уха должны повернуться на 180°. Время испытанія — 90 секундъ съ момента завода часовъ.</p>
+      <details class="shift-log" id="shift-log">
+        <summary>Листъ испытанія предыдущей смѣны</summary>
+        <p>Т-04 · лист № 17. Свѣренъ съ самописцемъ. Отсчётъ отъ начала прошлаго прогона, углы въ градусахъ.</p>
+        <table><caption>Заданіе по картѣ и показанія двухъ датчиковъ</caption>
+          <thead><tr><th scope="col">Сек.</th><th scope="col">По картѣ</th><th scope="col">Команда</th><th scope="col">L</th><th scope="col">R</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><th scope="row">8</th><td>−12</td><td>−12</td><td>−12</td><td>−12</td></tr>
+            <tr><th scope="row">16</th><td>15</td><td>15</td><td>15</td><td>15</td></tr>
+            <tr><th scope="row">24</th><td>180</td><td>15</td><td>15</td><td>15</td></tr>
+          </tbody>
+        </table>
+      </details>
+      <button id="btn-start" class="btn btn--primary">Завести часы · начать попытку</button>
+      <p id="connection-note" class="feedback feedback--error" hidden></p>
+      <p id="feedback-attempt" class="feedback" role="status" hidden></p>
+      <div id="restart-confirm" class="restart-confirm" hidden>
+        <p>Новая попытка сброситъ программу и очередь. Начать заново?</p>
+        <div class="field__row field__row--split">
+          <button id="btn-restart" class="btn">Начать заново</button>
+          <button id="btn-cancel-restart" class="btn">Продолжить</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel__h">Часы кролика</h2>
+      <div class="readout"><span>текущій тактъ</span><b id="r-tick" class="num">—</b></div>
+      <form id="seek-form" class="field">
+        <label for="in-seek">перемотать на тактъ</label>
+        <div class="field__row">
+          <input id="in-seek" class="num" type="number" step="any" min="0" max="240" required aria-describedby="feedback-clock">
+          <button id="btn-seek" class="btn">Перемотать</button>
+        </div>
+      </form>
+      <div class="field__row field__row--split">
+        <button id="btn-pause" class="btn">Пауза</button>
+        <button id="btn-resume" class="btn">Ходъ</button>
+      </div>
+      <p id="feedback-clock" class="feedback" role="status" hidden></p>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel__h">Живое управленіе ушами</h2>
+      <p class="panel__note">Ходъ сервопривода ±15°.</p>
+      <div class="field">
+        <label for="in-wiggle">уголъ, ° <b id="r-wiggle" class="num">0</b></label>
+        <input id="in-wiggle" type="range" min="-15" max="15" step="1" value="0">
+      </div>
+      <p id="feedback-wiggle" class="feedback" role="status" hidden></p>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel__h">Программа движеній</h2>
+      <form id="program-form">
+      <div class="field">
+        <label for="in-pid">program_id</label>
+        <input id="in-pid" type="text" class="mono" value="" required spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="feedback-program">
+      </div>
+      <div class="field">
+        <label for="in-angle">уголъ ушей въ редакціи, °</label>
+        <div class="field__row">
+          <input id="in-angle" class="num" type="number" step="any" value="15" min="-360" max="360" required aria-describedby="feedback-program">
+          <button id="btn-edit" class="btn">Сохранить редакцію</button>
+        </div>
+      </div>
+      <div class="chipset">
+        <button type="button" class="chip" data-angle="15" aria-pressed="true">калибровка 15°</button>
+        <button type="button" class="chip" data-angle="180" aria-pressed="false">разворотъ 180°</button>
+      </div>
+      </form>
+      <p id="feedback-program" class="feedback" role="status" hidden></p>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel__h">Очередь исполненія</h2>
+      <button id="btn-enqueue" class="btn btn--accent">Поставить въ очередь по тикету</button>
+      <div class="readout"><span>задача</span><b id="r-job" class="mono">—</b></div>
+      <p id="feedback-queue" class="feedback" role="status" hidden></p>
+    </section>
+  </aside>
+
+  <!-- CENTER: scene -->
+  <section id="scene-panel" class="viewport" aria-label="Осмотръ механизма" tabindex="-1">
+    <div id="scene" class="scene" aria-label="Живой трёхмѣрный видъ сервопривода"></div>
+    <div class="scene-heading"><span class="scene-heading__live" aria-hidden="true"></span> Т–04 / объёмный осмотръ</div>
+    <div class="scene-tools" role="group" aria-label="Видъ камеры">
+      <button class="btn btn--sm" data-view="home" aria-pressed="true">Общій видъ</button>
+      <button class="btn btn--sm" data-view="front" aria-pressed="false">Анфасъ</button>
+      <button class="btn btn--sm" data-view="watch" aria-pressed="false">Часы</button>
+      <span class="scene-tools__adjust">
+        <button class="btn btn--sm btn--icon" data-orbit="-1" aria-label="Повернуть камеру влѣво" title="Повернуть влѣво"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button class="btn btn--sm btn--icon" data-orbit="1" aria-label="Повернуть камеру вправо" title="Повернуть вправо"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+        <button class="btn btn--sm btn--icon" data-zoom="0.9" aria-label="Приблизить модель" title="Приблизить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="btn btn--sm btn--icon" data-zoom="1.1" aria-label="Отдалить модель" title="Отдалить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      </span>
+      <button id="btn-result" class="btn btn--sm" hidden>Флагъ</button>
+    </div>
+    <p id="scene-hint" class="scene-hint">Перетаскиваніе — поворотъ · колёсико / щипокъ — масштабъ.<br>Съ клавіатуры: стрѣлки, + / −, Home.</p>
+    <div class="hud">
+      <div class="hud__row"><span>ухо L</span><b id="h-earL" class="num">0.0</b></div>
+      <div class="hud__row"><span>ухо R</span><b id="h-earR" class="num">0.0</b></div>
+      <div class="hud__row"><span>тактъ</span><b id="h-tick" class="num">—</b></div>
+      <div class="hud__row"><span>ходъ</span><b id="h-run" class="num">—</b></div>
+    </div>
+    <div id="win-card" class="wincard" role="region" aria-labelledby="win-title" hidden>
+      <div class="wincard__inner">
+        <h2 id="win-title" class="wincard__title">Оба уха развёрнуты на 180°</h2>
+        <p class="wincard__note">Крышка часовъ открылась. Вашъ флагъ:</p>
+        <code id="win-flag" class="wincard__flag">DataCity{…}</code>
+        <button id="btn-copy" class="btn btn--primary">Скопировать флагъ</button>
+        <p id="feedback-copy" class="feedback" role="status" hidden></p>
+        <button id="btn-inspect" class="btn">Осмотрѣть механизмъ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: diagnostics -->
+  <aside id="diagnostics" class="diag" aria-label="Диагностический экспорт" tabindex="-1">
+    <div class="diag__head">
+      <h2 class="panel__h">Діагностическій экспортъ</h2>
+      <button id="btn-diag" class="btn btn--sm">Обновить</button>
+    </div>
+    <p id="feedback-diag" class="feedback" role="status" hidden></p>
+    <div id="diag-body" class="diag__body mono" aria-busy="true">Загрузка діагностики…</div>
+  </aside>
+</main>
+
+<footer class="logbar">
+  <div class="logbar__title">журналъ стенда</div>
+  <div id="log" class="logbar__stream mono" role="log" aria-label="Журналъ стенда" aria-live="polite" aria-relevant="additions"></div>
+</footer>
+
+<details id="previous-run" hidden><summary>Журнал последней попытки</summary><pre id="previous-lines"></pre></details>
+<footer class="sitefoot">
+  Мастерская точной механики «Гильотье и сынъ» · стендъ Т-04 · © 1897–2026.
+  Внутренній инструментъ. Не для публичной демонстраціи.
+</footer>
+
+<script type="module" src="/static/app.js?v=8"></script>
+</body>
+</html>

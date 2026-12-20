@@ -1,0 +1,137 @@
+/* Читальня — the knowledge base framed like the office wall newspaper.
+   Unbounded for the masthead and rubrics, Literata for reading. */
+
+@font-face { font-family: "Literata"; font-weight: 200 900; font-display: swap; src: url(/assets/fonts/literata-cyrillic-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Literata"; font-weight: 200 900; font-display: swap; src: url(/assets/fonts/literata-latin-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Unbounded"; font-weight: 200 900; font-display: swap; src: url(/assets/fonts/unbounded-cyrillic-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Unbounded"; font-weight: 200 900; font-display: swap; src: url(/assets/fonts/unbounded-latin-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --wall: oklch(93.5% 0.004 250);
+  --whatman: oklch(99.3% 0.002 95);
+  --ink: oklch(21% 0.006 260);
+  --ink-2: oklch(42% 0.008 260);
+  --ink-3: oklch(56% 0.008 260);
+  --rule: oklch(88% 0.004 260);
+  --rule-2: oklch(79% 0.006 260);
+  --vermilion: oklch(56% 0.19 33);
+  --ultramarine: oklch(44% 0.17 268);
+  --ochre: oklch(72% 0.14 78);
+  --emerald: oklch(50% 0.12 160);
+  --graphite: oklch(30% 0.01 260);
+  --on-color: oklch(98.5% 0.003 95);
+  --ochre-ink: oklch(30% 0.05 70);
+  --focus: oklch(50% 0.17 268);
+  --focus-ring: oklch(50% 0.17 268 / 0.22);
+  --code-bg: oklch(95.5% 0.004 95);
+  --hl: oklch(93% 0.06 90);
+
+  --display: "Unbounded", "Arial Black", sans-serif;
+  --read: "Literata", Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Consolas, monospace;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.625rem; --text-2xl: 2.25rem;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--ink-3) var(--wall); }
+input { caret-color: var(--vermilion); }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font: 400 var(--text-md)/1.65 var(--read); color: var(--ink); background: var(--wall); }
+::selection { background: var(--hl); color: var(--ink); }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+a { color: var(--ultramarine); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+code { font: 400 0.86em/1.4 var(--mono); background: var(--code-bg); padding: 1px 5px; border-radius: 2px; overflow-wrap: anywhere; }
+
+/* ---- masthead: the wall newspaper's lettered title ---- */
+.masthead { background: var(--whatman); border-bottom: 1px solid var(--rule); }
+.masthead__in { max-width: 1200px; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-5); display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-6); flex-wrap: wrap; }
+.brand { display: grid; gap: var(--space-2); color: var(--ink); text-decoration: none; }
+.brand__title { font: 800 clamp(2.5rem, 6vw, 4.25rem)/0.95 var(--display); letter-spacing: -0.035em; color: var(--vermilion); }
+.brand__issue { font: 500 var(--text-xs)/1.3 var(--display); letter-spacing: 0.02em; color: var(--ink-2); }
+.masthead__rubrics { display: grid; grid-template-columns: 5fr 3fr 2fr 3fr 1fr; height: 10px; }
+.r--vermilion { background: var(--vermilion); } .r--ultramarine { background: var(--ultramarine); }
+.r--ochre { background: var(--ochre); } .r--emerald { background: var(--emerald); } .r--graphite { background: var(--graphite); }
+
+.finder { display: flex; gap: var(--space-2); flex: 0 1 380px; }
+.finder input { flex: 1; min-width: 0; height: 42px; padding: 0 var(--space-3); font: 400 var(--text-sm)/1 var(--read); color: var(--ink); background: var(--whatman); border: 1.5px solid var(--ink); border-radius: 0; }
+.finder input:focus { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+.finder button { height: 42px; padding: 0 var(--space-4); font: 700 var(--text-xs)/1 var(--display); color: var(--on-color); background: var(--ink); border: 0; cursor: pointer; }
+.finder button:hover { background: var(--ultramarine); }
+
+/* ---- layout ---- */
+.wrap { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-8); display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: var(--space-7); align-items: start; }
+
+/* rubric blocks: flat gouache colour, lettered heading */
+.rub { display: inline-block; padding: 5px 10px 6px; font: 700 var(--text-xs)/1.2 var(--display); letter-spacing: 0.01em; color: var(--on-color); background: var(--graphite); }
+.rub--vermilion { background: var(--vermilion); } .rub--ultramarine { background: var(--ultramarine); }
+.rub--ochre { background: var(--ochre); color: var(--ochre-ink); } .rub--emerald { background: var(--emerald); } .rub--graphite { background: var(--graphite); }
+
+.toc { position: sticky; top: var(--space-5); display: grid; gap: var(--space-5); }
+.toc__group ul { list-style: none; padding: 0; margin-top: var(--space-2); border-left: 1px solid var(--rule-2); }
+.toc a { position: relative; display: block; padding: 5px var(--space-3) 5px var(--space-4); color: var(--ink); text-decoration: none; font-size: var(--text-sm); line-height: 1.4; }
+.toc a:hover { background: var(--whatman); }
+.toc a.on { background: var(--whatman); font-weight: 700; }
+.toc a.on::before { content: ""; position: absolute; left: -5px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; background: var(--graphite); }
+.toc__group--vermilion a.on::before { background: var(--vermilion); } .toc__group--ultramarine a.on::before { background: var(--ultramarine); }
+.toc__group--ochre a.on::before { background: var(--ochre); } .toc__group--emerald a.on::before { background: var(--emerald); }
+.toc-m { display: none; }
+.toc-m summary { cursor: pointer; padding: var(--space-3) var(--space-4); background: var(--whatman); font: 700 var(--text-xs)/1.2 var(--display); box-shadow: 0 1px 0 var(--rule-2); }
+.toc-m[open] summary { margin-bottom: var(--space-4); }
+.toc-m .toc { position: static; }
+.crumbs__sec { padding: 2px 8px 3px; vertical-align: 1px; }
+
+.main { min-width: 0; }
+.crumbs { font-size: var(--text-sm); color: var(--ink-3); }
+.crumbs a { color: var(--ink-2); }
+.doc { margin-top: var(--space-4); padding: var(--space-7) var(--space-7) var(--space-6); background: var(--whatman); box-shadow: 0 1px 0 var(--rule-2); max-width: 820px; overflow-wrap: anywhere; }
+.doc h1 { font: 800 var(--text-2xl)/1.1 var(--display); letter-spacing: -0.03em; text-wrap: balance; max-width: 22ch; }
+.doc .lead { margin-top: var(--space-4); font-size: var(--text-lg); line-height: 1.55; color: var(--ink-2); max-width: 62ch; }
+.doc h2 { margin-top: var(--space-6); font: 700 var(--text-lg)/1.25 var(--display); letter-spacing: -0.015em; }
+.doc p, .doc ul, .doc ol, .doc pre { margin-top: var(--space-3); max-width: 68ch; }
+.doc ul, .doc ol { padding-left: 1.3em; }
+.doc li + li { margin-top: 4px; }
+.doc li::marker { color: var(--vermilion); }
+.doc pre, .doc .snippet { padding: var(--space-4); background: var(--code-bg); border: 1px solid var(--rule); overflow-x: auto; font: 400 var(--text-sm)/1.55 var(--mono); }
+.doc pre code { background: none; padding: 0; font-size: inherit; }
+.doc .mono { font-family: var(--mono); font-size: 0.9em; }
+
+.results { list-style: none; padding: 0 !important; margin-top: var(--space-5) !important; display: grid; gap: 0; }
+.results li { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
+.results a { font-weight: 600; }
+.results__sec { color: var(--ink-3); font-size: var(--text-sm); white-space: nowrap; }
+.empty { margin-top: var(--space-5); color: var(--ink-2); }
+
+.pager { margin-top: var(--space-5); max-width: 820px; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.pager a { display: grid; gap: 2px; padding: var(--space-4) var(--space-5); background: var(--whatman); color: var(--ink); text-decoration: none; box-shadow: 0 1px 0 var(--rule-2); font-weight: 600; line-height: 1.35; }
+.pager a:hover { box-shadow: inset 0 -3px 0 var(--ultramarine); }
+.pager small { font: 500 var(--text-xs)/1.2 var(--display); color: var(--ink-3); }
+.pager__next { text-align: right; grid-column: 2; }
+.feedback { margin-top: var(--space-5); max-width: 820px; color: var(--ink-3); font-size: var(--text-sm); }
+
+.foot { border-top: 1px solid var(--rule-2); }
+.foot__in { max-width: 1200px; margin: 0 auto; padding: var(--space-4) var(--space-5); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-5); color: var(--ink-3); font-size: var(--text-xs); }
+
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .wrap > .toc { display: none; }
+  .toc-m { display: block; margin-bottom: var(--space-4); }
+  .toc-m .toc { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 var(--space-2) var(--space-3); }
+}
+@media (max-width: 600px) {
+  .masthead__in { padding-top: var(--space-5); }
+  .finder { flex-basis: 100%; }
+  .toc-m .toc { grid-template-columns: minmax(0, 1fr); }
+  .doc { padding: var(--space-5) var(--space-4); }
+  .doc h1 { font-size: var(--text-xl); }
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager__next { grid-column: 1; }
+}
+@media print {
+  .masthead, .toc, .toc-m, .crumbs, .pager, .feedback, .foot { display: none; }
+  body, .wrap, .doc { display: block; background: white; padding: 0; margin: 0; max-width: none; box-shadow: none; }
+  .doc h1, .doc h2 { break-after: avoid; }
+  .doc pre, .doc .snippet { white-space: pre-wrap; overflow: visible; }
+}

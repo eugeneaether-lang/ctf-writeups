@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Завтрашняя ведомость{% endblock %}
+{% block main %}
+<nav class="work-nav" aria-label="Разделы типографии"><a href="/">Редактор письма</a><a href="/proof">Пробная печать</a></nav>
+<div class="work-heading"><h1>Завтрашняя ведомость</h1>
+  <p>Ведомость в архиве. Письма можно просмотреть, приём исправлений закрыт.</p>
+</div>
+{% if flag %}
+<section class="recall-result" role="status"><h2>Ведомость принята</h2><p>Ошибочные письма сняты с отправки. Код отзыва</p><output>{{ flag }}</output></section>
+{% else %}
+<form class="manifest-form" method="post" action="/proof/manifest">
+  {% if error %}<p class="field-error" role="alert">{{ error }}</p>{% endif %}
+  <ol class="manifest">
+  {% for press, number in queue %}{% set person = edition[number] %}{% set key = 'line_' ~ loop.index %}
+    <li data-press="{{ press }}" data-name="{{ person[0] }}" data-mailbox="{{ person[2] }}">
+      <div><span class="envelope-no">Конверт {{ loop.index }} · станок {{ press }}</span>
+        <strong>№ {{ number }} · {{ person[0] }} {{ person[1] }}</strong><small>{{ person[2] }}@post.example</small></div>
+      <div><label for="{{ key }}">Имя в ошибочном письме<span class="sr-only"> на конверте {{ loop.index }}</span></label>
+        <input id="{{ key }}" name="{{ key }}" value="{{ answers.get(key, '') }}" maxlength="40" autocomplete="off" readonly></div>
+    </li>
+  {% endfor %}
+  </ol>
+  <button type="button" onclick="window.print()">Ведомость для печати</button>
+</form>
+{% endif %}
+{% endblock %}

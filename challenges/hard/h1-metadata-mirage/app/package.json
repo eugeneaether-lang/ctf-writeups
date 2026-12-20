@@ -1,0 +1,11 @@
+{
+  "name": "zerkalo",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Зеркало — web page preview service (BSUIR CTF 2026 / H1 Metadata Mirage)",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" },
+  "dependencies": {
+    "express": "4.22.3"
+  }
+}

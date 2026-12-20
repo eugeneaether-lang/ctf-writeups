@@ -1,0 +1,12 @@
+{
+  "name": "otklik",
+  "version": "2.3.0",
+  "private": true,
+  "description": "Отклик — конструктор анкет и опросов (BSUIR CTF 2026 / M4 Polluted)",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" },
+  "dependencies": {
+    "cookie-parser": "1.4.7",
+    "express": "4.22.3"
+  }
+}

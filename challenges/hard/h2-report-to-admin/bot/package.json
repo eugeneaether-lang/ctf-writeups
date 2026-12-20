@@ -1,0 +1,11 @@
+{
+  "name": "obraschenie-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Обращеніе moderator bot — headless Chromium visitor (BSUIR CTF 2026 / H2)",
+  "main": "bot.js",
+  "scripts": { "start": "node bot.js" },
+  "dependencies": {
+    "puppeteer-core": "25.19.0"
+  }
+}

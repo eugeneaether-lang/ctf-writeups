@@ -1,0 +1,17 @@
+/scratch/
+.env
+.env.*
+.flag
+*.flag
+*.log
+*.sqlite*
+docker-compose.override.yml
+node_modules/
+.next/
+vendor/
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+.idea/
+.vscode/

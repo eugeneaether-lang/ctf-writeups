@@ -1,0 +1,11 @@
+.flag
+*.local.flag
+.git
+.gitignore
+README.md
+docker-compose.yml
+node_modules/
+.next/
+npm-debug.log*
+.env*
+**/.env*

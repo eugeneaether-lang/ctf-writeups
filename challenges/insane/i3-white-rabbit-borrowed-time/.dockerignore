@@ -1,0 +1,12 @@
+.flag
+*.local.flag
+.git
+.gitignore
+README.md
+docker-compose.yml
+__pycache__/
+**/__pycache__/
+*.pyc
+**/*.pyc
+.env*
+**/.env*

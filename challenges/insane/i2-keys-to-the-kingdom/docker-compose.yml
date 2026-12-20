@@ -1,0 +1,27 @@
+name: bsuir-web-2026-i2
+services:
+  app:
+    build: .
+    environment:
+      CRM_OPERATOR_PASSWORD: ${CTF_CRM_PASSWORD:?Run ./ctf up i2}
+      FLAG: ${CTF_LOCAL_FLAG:?Run ./ctf up i2 from the repository root}
+    ports:
+    - 127.0.0.1:${CTF_PORT:-18302}:8080
+    volumes:
+    - crm:/var/lib/klyuchnitsa
+    - /run
+    read_only: true
+    tmpfs:
+    - /tmp:rw,nosuid,nodev,noexec,size=32m,mode=1777
+    cap_drop:
+    - ALL
+    cap_add:
+    - SETUID
+    - SETGID
+    security_opt:
+    - no-new-privileges:true
+    pids_limit: 80
+    mem_limit: 512m
+    cpus: 1.0
+volumes:
+  crm: null

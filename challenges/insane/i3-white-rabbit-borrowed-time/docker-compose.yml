@@ -1,0 +1,22 @@
+name: bsuir-web-2026-i3
+services:
+  app:
+    build: .
+    ports:
+    - 127.0.0.1:${CTF_PORT:-18303}:8080
+    environment:
+      FLAG: ${CTF_LOCAL_FLAG:?Run ./ctf up i3 from the repository root}
+    read_only: true
+    volumes:
+    - /run
+    tmpfs:
+    - /tmp
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256m

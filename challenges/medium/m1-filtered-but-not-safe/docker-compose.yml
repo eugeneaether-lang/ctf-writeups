@@ -1,0 +1,66 @@
+name: bsuir-web-2026-m1
+services:
+  app:
+    build: .
+    ports:
+    - 127.0.0.1:${CTF_PORT:-18101}:8080
+    environment:
+      DB_HOST: db
+      DB_USER: webapp
+      DB_PASS: webapp_ro_pw
+      DB_NAME: library
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+    - /tmp
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128m
+  db:
+    build: ./db
+    command:
+    - --skip-mysqlx
+    - --innodb-buffer-pool-size=64M
+    - --innodb-log-buffer-size=16M
+    - --innodb-redo-log-capacity=32M
+    - --performance-schema=OFF
+    entrypoint:
+    - /bin/bash
+    - /usr/local/bin/entrypoint-flag.sh
+    environment:
+      MYSQL_ROOT_PASSWORD: root_internal_only_pw
+      MYSQL_DATABASE: library
+      FLAG: ${CTF_LOCAL_FLAG:?Run ./ctf up m1 from the repository root}
+    volumes:
+    - ./db/init:/docker-entrypoint-initdb.d:ro
+    - ./db/entrypoint-flag.sh:/usr/local/bin/entrypoint-flag.sh:ro
+    tmpfs:
+    - /var/lib/mysql
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      test:
+      - CMD
+      - mysqladmin
+      - ping
+      - -h
+      - 127.0.0.1
+      - -uroot
+      - -proot_internal_only_pw
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.75'
+          memory: 512m

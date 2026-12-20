@@ -1,0 +1,120 @@
+/* spectral-cyrillic-ext-400-normal */
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./spectral-cyrillic-ext-400-normal.woff2) format('woff2'), url(./spectral-cyrillic-ext-400-normal.woff) format('woff');
+}
+/* spectral-cyrillic-400-normal */
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./spectral-cyrillic-400-normal.woff2) format('woff2'), url(./spectral-cyrillic-400-normal.woff) format('woff');
+}
+/* spectral-latin-400-normal */
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./spectral-latin-400-normal.woff2) format('woff2'), url(./spectral-latin-400-normal.woff) format('woff');
+}
+/* spectral-cyrillic-ext-600-normal */
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./spectral-cyrillic-ext-600-normal.woff2) format('woff2'), url(./spectral-cyrillic-ext-600-normal.woff) format('woff');
+}
+/* spectral-cyrillic-600-normal */
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./spectral-cyrillic-600-normal.woff2) format('woff2'), url(./spectral-cyrillic-600-normal.woff) format('woff');
+}
+/* spectral-latin-600-normal */
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./spectral-latin-600-normal.woff2) format('woff2'), url(./spectral-latin-600-normal.woff) format('woff');
+}
+/* spectral-cyrillic-ext-400-italic */
+@font-face {
+  font-family: 'Spectral';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./spectral-cyrillic-ext-400-italic.woff2) format('woff2'), url(./spectral-cyrillic-ext-400-italic.woff) format('woff');
+}
+/* spectral-cyrillic-400-italic */
+@font-face {
+  font-family: 'Spectral';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./spectral-cyrillic-400-italic.woff2) format('woff2'), url(./spectral-cyrillic-400-italic.woff) format('woff');
+}
+/* spectral-latin-400-italic */
+@font-face {
+  font-family: 'Spectral';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./spectral-latin-400-italic.woff2) format('woff2'), url(./spectral-latin-400-italic.woff) format('woff');
+}
+/* noto-sans-cyrillic-ext-400-normal */
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./noto-sans-cyrillic-ext-400-normal.woff2) format('woff2'), url(./noto-sans-cyrillic-ext-400-normal.woff) format('woff');
+}
+/* noto-sans-cyrillic-400-normal */
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./noto-sans-cyrillic-400-normal.woff2) format('woff2'), url(./noto-sans-cyrillic-400-normal.woff) format('woff');
+}
+/* noto-sans-latin-400-normal */
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./noto-sans-latin-400-normal.woff2) format('woff2'), url(./noto-sans-latin-400-normal.woff) format('woff');
+}
+/* noto-sans-cyrillic-ext-600-normal */
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./noto-sans-cyrillic-ext-600-normal.woff2) format('woff2'), url(./noto-sans-cyrillic-ext-600-normal.woff) format('woff');
+}
+/* noto-sans-cyrillic-600-normal */
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./noto-sans-cyrillic-600-normal.woff2) format('woff2'), url(./noto-sans-cyrillic-600-normal.woff) format('woff');
+}
+/* noto-sans-latin-600-normal */
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./noto-sans-latin-600-normal.woff2) format('woff2'), url(./noto-sans-latin-600-normal.woff) format('woff');
+}

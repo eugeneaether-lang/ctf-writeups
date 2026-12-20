@@ -1,0 +1,12 @@
+{
+  "name": "provodnik",
+  "version": "4.1.0",
+  "private": true,
+  "description": "Проводник — internal SSO gateway (BSUIR CTF 2026 / E4 Trust the Redirect)",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" },
+  "dependencies": {
+    "cookie-parser": "1.4.7",
+    "express": "4.22.3"
+  }
+}

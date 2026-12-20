@@ -1,0 +1,13 @@
+{
+  "name": "kovcheg",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ковчег — notes manager (BSUIR CTF 2026 / E1 Token of Trust)",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" },
+  "dependencies": {
+    "cookie-parser": "1.4.7",
+    "express": "4.22.3",
+    "jsonwebtoken": "9.0.3"
+  }
+}

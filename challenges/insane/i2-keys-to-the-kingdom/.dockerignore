@@ -1,0 +1,11 @@
+**
+!src/
+!src/**
+!entrypoint.sh
+!flag-init.sh
+!apache.conf
+src/vendor/
+src/.env*
+src/database/*.sqlite*
+src/storage/**
+src/bootstrap/cache/*

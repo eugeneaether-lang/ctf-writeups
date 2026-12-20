@@ -1,0 +1,38 @@
+.shift-desk { max-width: 1180px; margin-inline: auto; }
+.shift-desk .page-description { max-width: 72ch; }
+.shift-tabs { padding-inline: 0; margin-bottom: 24px; }
+.shift-section { padding: 24px; margin-bottom: 20px; background: var(--i2-surface); border: 1px solid var(--i2-rule); border-radius: var(--i2-radius); }
+.shift-section h2 { font-size: 1.25rem; font-weight: 600; }
+.shift-section h3 { font-size: 1.0625rem; font-weight: 500; }
+.shift-heading, .slip-meta { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.shift-heading a, .shift-count, .slip-meta, .shift-hint, .slip-sign { font-size: .875rem; }
+.shift-hint { margin-top: 8px; max-width: 74ch; color: var(--i2-muted-strong); }
+.shift-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.shift-slip { min-width: 0; padding: 18px; border: 1px solid var(--i2-rule); border-radius: var(--i2-radius); }
+.slip-meta { color: var(--i2-muted); font-variant-numeric: tabular-nums; border-bottom: 1px dashed var(--i2-control-line); padding-bottom: 10px; margin-bottom: 12px; }
+.shift-slip h3 { font-size: 1.125rem; margin: 0 0 4px; }
+.shift-slip p { font-size: .875rem; }
+.slip-sign { display: flex; align-items: center; gap: 6px; margin-top: 14px; color: var(--i2-success); }
+.slip-sign .icon { width: 16px; }
+.shift-scroll { overflow-x: auto; margin-top: 16px; }
+.shift-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.shift-table td, .shift-table th { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--i2-rule); }
+.shift-table thead th { background: var(--i2-ground); font-weight: 500; }
+.shift-table tbody th { font-weight: 500; white-space: nowrap; }
+.shift-table small { display: block; color: var(--i2-muted); }
+.shift-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 18px 0; }
+.shift-toolbar .field { flex: 1 1 240px; }
+.shift-balance { margin-top: 20px; }
+.shift-balance > .field { max-width: 26rem; }
+.shift-balance legend { padding: 0 4px; font-size: .9375rem; width: auto; float: none; }
+.shift-balance .shift-slip { margin: 0; }
+.shift-balance .field + .field { margin-top: 12px; }
+.shift-balance button, .shift-result-title { margin-top: 20px; }
+.shift-trace { padding-left: 1.5rem; font-size: .875rem; }
+.shift-trace li { padding: 4px; }
+.shift-flag { display: block; overflow-wrap: anywhere; margin-top: 8px; color: var(--i2-success); }
+@media (max-width: 760px) {
+    .shift-section { padding: 16px; }
+    .shift-pair { grid-template-columns: 1fr; }
+    .shift-tabs { gap: 18px; }
+}

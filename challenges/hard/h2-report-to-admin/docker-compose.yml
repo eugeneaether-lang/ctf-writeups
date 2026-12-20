@@ -1,0 +1,41 @@
+name: bsuir-web-2026-h2
+services:
+  app:
+    build: ./app
+    ports:
+    - 127.0.0.1:${CTF_PORT:-18202}:8080
+    environment:
+      FLAG: ${CTF_LOCAL_FLAG:?Run ./ctf up h2 from the repository root}
+      BOT_URL: http://bot:3000/visit
+      BOT_SECRET: ${CTF_BOT_SECRET:?Run ./ctf up h2}
+      SELF_ORIGIN: http://app:8080
+    depends_on:
+    - bot
+    tmpfs:
+    - /tmp
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256m
+  bot:
+    init: true
+    build: ./bot
+    environment:
+      BOT_SECRET: ${CTF_BOT_SECRET:?Run ./ctf up h2}
+      APP_ORIGIN: http://app:8080
+    tmpfs:
+    - /tmp
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '0.75'
+          memory: 512m

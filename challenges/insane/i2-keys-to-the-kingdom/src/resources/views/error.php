@@ -1,0 +1,2 @@
+<?php use function Klyuchnitsa\Ui\escape; use function Klyuchnitsa\Ui\icon; ?>
+<div class="error-page"><span class="error-code"><?= (int) $errorCode ?></span><h1><?= escape($errorTitle) ?></h1><p><?= escape($errorMessage) ?></p><a class="button button--primary" href="<?= !empty($user) ? '/clients' : '/login' ?>"><?= icon('arrow-left') ?><?= !empty($user) ? 'К списку клиентов' : 'Ко входу' ?></a></div>

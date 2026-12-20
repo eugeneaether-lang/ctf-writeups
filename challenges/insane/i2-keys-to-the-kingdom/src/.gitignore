@@ -1,0 +1,6 @@
+/.env
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/database/*.sqlite*
+/storage/*
+!/storage/.gitignore

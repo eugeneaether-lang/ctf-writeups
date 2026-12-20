@@ -1,0 +1,23 @@
+name: bsuir-web-2026-i1
+services:
+  app:
+    build: .
+    ports:
+    - 127.0.0.1:${CTF_PORT:-18301}:8080
+    environment:
+      FLAG: ${CTF_LOCAL_FLAG:?Run ./ctf up i1 from the repository root}
+    cap_drop:
+    - ALL
+    cap_add:
+    - SETUID
+    - SETGID
+    security_opt:
+    - no-new-privileges:true
+    tmpfs:
+    - /tmp
+    deploy:
+      resources:
+        limits:
+          pids: 64
+          cpus: '0.5'
+          memory: 256m

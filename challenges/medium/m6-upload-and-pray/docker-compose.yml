@@ -1,0 +1,24 @@
+name: bsuir-web-2026-m6
+services:
+  app:
+    build: .
+    ports:
+    - 127.0.0.1:${CTF_PORT:-18106}:8080
+    environment:
+      FLAG: ${CTF_LOCAL_FLAG:?Run ./ctf up m6 from the repository root}
+    cap_drop:
+    - ALL
+    cap_add:
+    - SETUID
+    - SETGID
+    security_opt:
+    - no-new-privileges:true
+    tmpfs:
+    - /tmp
+    - /var/www/html/uploads:mode=1777
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256m
+          pids: 128

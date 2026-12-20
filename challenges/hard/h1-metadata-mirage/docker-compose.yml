@@ -1,0 +1,50 @@
+name: bsuir-web-2026-h1
+services:
+  app:
+    build: ./app
+    ports:
+    - 127.0.0.1:${CTF_PORT:-18201}:8080
+    networks:
+      edge:
+        aliases:
+        - content.internal
+      imdsnet: {}
+    depends_on:
+    - imds
+    read_only: true
+    tmpfs:
+    - /tmp
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256m
+  imds:
+    build: ./imds
+    environment:
+      FLAG: ${CTF_LOCAL_FLAG:?Run ./ctf up h1 from the repository root}
+    networks:
+      imdsnet:
+        aliases:
+        - metadata.internal
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: '0'
+    tmpfs:
+    - /tmp
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128m
+networks:
+  edge: {}
+  imdsnet:
+    internal: true

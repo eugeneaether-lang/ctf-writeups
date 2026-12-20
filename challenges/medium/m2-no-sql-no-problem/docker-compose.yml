@@ -1,0 +1,52 @@
+name: bsuir-web-2026-m2
+services:
+  app:
+    build: .
+    ports:
+    - 127.0.0.1:${CTF_PORT:-18102}:8080
+    environment:
+      FLAG: ${CTF_LOCAL_FLAG:?Run ./ctf up m2 from the repository root}
+      MONGO_URL: mongodb://mongo:27017/uyut
+    depends_on:
+      mongo:
+        condition: service_healthy
+    read_only: true
+    volumes:
+    - /run
+    tmpfs:
+    - /tmp
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          pids: 64
+          cpus: '0.5'
+          memory: 256m
+  mongo:
+    build: ./mongo
+    command:
+    - --bind_ip_all
+    - --quiet
+    tmpfs:
+    - /data/db
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      test:
+      - CMD
+      - mongosh
+      - --quiet
+      - --eval
+      - db.adminCommand('ping').ok
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512m
