@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+{% set symbols = {'web':'globe','crypto':'lock-keyhole','reverse':'cpu','stego':'image',
+                  'osint':'scan-eye','pwn':'terminal','forensics':'fingerprint','misc':'gamepad-2','ai':'brain-circuit'} %}
+{% set grid = not section and not view %}
+<section class="hero" data-enter>
+  <div class="wrap"><div class="hero-text">
+    <div class="eyebrow">DataCity <span>//</span> BSUIR CTF 2026</div>
+    <h1>Библиотека райтапов<span>_</span></h1>
+    <div id="stats">
+      {{ icon('file-text') }} {{ total | plural }} <i></i>
+      {{ icon('layers') }} {{ groups|length|plural('направление направления направлений') }}
+    </div>
+    <label class="search">
+      {{ icon('search') }}
+      <input type="search" autocomplete="off" aria-label="Поиск райтапов"
+             placeholder="{{ 'Поиск в избранном' if view == 'saved' else 'Поиск в ' ~ groups[section].name if section else 'Название, код или направление' }}">
+      <kbd>/</kbd>
+    </label>
+  </div></div>
+</section>
+<section class="catalog" id="catalog" data-view="{{ 'grid' if grid else view or 'list' }}">
+  <div class="wrap">
+    <div class="toolbar">
+      {% if section %}<a class="back" href="{{ url_for('home') }}" aria-label="Все направления">{{ icon('arrow-left') }}</a>{% endif %}
+      <h2>
+        <span id="heading">{{ groups[section].name if section else 'Избранное' if view == 'saved' else 'Направления' if grid else 'Все райтапы' }}</span>
+        {% if section %}<small>{{ groups[section].venue }}</small>{% endif %}
+        <output aria-live="polite"></output>
+      </h2>
+      {% if view != 'saved' %}
+      <div class="switch">
+        <a href="{{ url_for('home') }}" aria-label="Направления" title="Направления" {% if grid %}aria-current="page"{% endif %}>{{ icon('layout-grid') }}</a>
+        <a href="{{ url_for('home', view='list') }}" aria-label="Все райтапы" title="Все райтапы" {% if not grid %}aria-current="page"{% endif %}>{{ icon('list') }}</a>
+      </div>
+      {% endif %}
+    </div>
+    {% if grid %}
+    <div class="grid">
+      {% for key, group in groups.items() %}
+      {% set cat = group.name|lower %}
+      <a class="location" data-cat="{{ cat }}"
+         {% if group.docs %}href="{{ url_for('home', category=key) }}"
+         {% else %}href="{{ platform }}" target="_blank" rel="noopener"{% endif %}>
+        {% if cat in symbols %}<div class="art"></div>{% endif %}
+        <h3>{{ icon(symbols.get(cat, 'folder')) }}{{ group.name }}</h3>
+        <p>{{ group.venue }}</p>
+        <span>
+          {% if group.docs %}{{ group.docs|length|plural }} {{ icon('arrow-right') }}
+          {% else %}Внешние сервисы {{ icon('arrow-up-right') }}{% endif %}
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="list" {% if grid %}hidden{% endif %}>
+      {% for key, group in groups.items() if not section or key == section %}
+      {% for doc in group.docs %}
+      <div class="row" data-cat="{{ group.name|lower }}" data-search="{{ group.name }} {{ group.venue }} {{ doc.file.stem }} {{ doc.alias }}">
+        <a href="{{ url_for('read', key=doc.id) }}">
+          {% if section %}{{ icon('file-text') }}
+          {% else %}<span class="category">{{ icon(symbols.get(group.name|lower, 'folder')) }} {{ group.name }}</span>{% endif %}
+          <strong>{% if doc.code %}<b>{{ doc.code }}</b> {% endif %}{{ doc.title }}</strong>
+          <span class="format">{{ 'PDF' if doc.pdf else 'MD' }}</span>
+        </a>
+        {{ bookmark(doc) }}
+      </div>
+      {% endfor %}
+      {% endfor %}
+      <p class="empty" hidden></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

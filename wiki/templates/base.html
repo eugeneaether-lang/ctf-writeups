@@ -1,0 +1,52 @@
+{% macro icon(name) -%}
+  <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#{{ name }}"/></svg>
+{%- endmacro %}
+{% macro bookmark(doc) -%}
+  <button class="bookmark" data-id="{{ doc.id }}" type="button" aria-pressed="false"
+          aria-label="В избранное · {{ doc.title }}" title="В избранное">{{ icon('bookmark') }}</button>
+{%- endmacro %}
+<!doctype html>
+<html lang="ru" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060912">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  {% set title = (doc.title ~ ' · ' ~ group.name if doc else 'Библиотека райтапов') ~ ' — BSUIR CTF' %}
+  {% set description = 'Райтапы BSUIR CTF 2026 по направлениям и площадкам DataCity.' %}
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:type" content="{{ 'article' if doc else 'website' }}">
+  <meta property="og:image" content="{{ url_for('static', filename='datacity.webp', _external=true) }}">
+  <link rel="icon" href="{{ url_for('static', filename='brand/bsuir-ctf-favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='wiki.css') }}">
+  <script defer src="{{ url_for('static', filename='wiki.js') }}"></script>
+</head>
+<body>
+  <header class="nav">
+    <nav class="wrap" aria-label="Основное меню">
+      <a class="skip" href="#main">К содержимому</a>
+      <a class="brand" href="{{ url_for('home') }}">
+        <img width="165" height="20" src="{{ url_for('static', filename='brand/bsuir-ctf.svg') }}" alt="BSUIR CTF">
+        <span>Wiki</span>
+      </a>
+      <a class="tab" href="{{ url_for('home') }}" {% if view != 'saved' %}aria-current="page"{% endif %} aria-label="Каталог">
+        {{ icon('book-open') }}<span>Каталог</span>
+      </a>
+      <a class="tab" href="{{ url_for('home', view='saved') }}" {% if view == 'saved' %}aria-current="page"{% endif %} aria-label="Избранное">
+        {{ icon('bookmark') }}<span>Избранное</span>
+      </a>
+      <a class="github" href="{{ repo }}" target="_blank" rel="noopener" aria-label="GitHub">
+        {{ icon('github') }}<span>GitHub</span>
+      </a>
+      <a class="platform" href="{{ platform }}" target="_blank" rel="noopener" aria-label="На платформу">
+        <span>На платформу</span>{{ icon('arrow-up-right') }}
+      </a>
+    </nav>
+  </header>
+  <main id="main">{% block content %}{% endblock %}</main>
+</body>
+</html>

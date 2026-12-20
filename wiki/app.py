@@ -1,0 +1,178 @@
+"""Read-only wiki. The files in writeups/ are the only source of content."""
+import os
+import re
+import sys
+from pathlib import Path
+from urllib.parse import quote, unquote, urljoin, urlsplit
+
+from flask import Flask, abort, make_response, render_template, request, send_file, url_for
+from markdown_it import MarkdownIt
+from pygments import highlight
+from pygments.formatters import HtmlFormatter
+from pygments.lexers import get_lexer_by_name
+from pygments.util import ClassNotFound
+from waitress import serve
+
+app = Flask(__name__)
+ROOT = Path(__file__).resolve().parents[1] / "writeups"
+REPO = "https://github.com/kotru21/ctf-writeups"
+PLATFORM = "https://bsuirctf.by/"
+
+
+def children(folder):
+    return sorted((p for p in folder.iterdir() if not p.name.startswith(".")
+                   and not p.is_symlink()), key=lambda p: p.name.casefold())
+
+
+def index(folder):
+    """README links provide optional display names and ordering, never file paths to serve."""
+    path = folder / "README.md"
+    text = path.read_text("utf-8-sig", errors="replace") if path.is_file() and not path.is_symlink() else ""
+    links = re.findall(r"\[([^\]]+)\]\(([^)]+)\)", text)
+    return text, {unquote(url).removeprefix("./").removesuffix("/README.md"): title for title, url in links}
+
+
+def priority(path):
+    name = path.name.lower()
+    if name.endswith(".pdf"):
+        return 0 if name.startswith("writeup") else 1
+    return {"writeup.md": 2, "readme.md": 3}.get(name, 4)
+
+
+def documents(folder):
+    # A direct file is one article. A task directory has one primary document.
+    for path in children(folder):
+        if path.is_dir():
+            files = [p for p in children(path) if p.is_file() and p.suffix.lower() in (".md", ".pdf")]
+            if files:
+                yield path.name, min(files, key=priority)
+        elif path.name.lower() != "readme.md" and path.suffix.lower() in (".md", ".pdf"):
+            yield path.name, path
+
+
+def catalog():
+    _, names = index(ROOT)
+    groups = {}
+    positions = {name: i for i, name in enumerate(names)}
+    folders = (p for p in children(ROOT) if p.is_dir())
+    for folder in sorted(folders, key=lambda p: positions.get(p.name, len(names))):
+        text, labels = index(folder)
+        heading = names.get(folder.name) or (text.split("\n")[0].lstrip("# ") or folder.name)
+        parts = re.split(" [·—] ", heading)
+        name, venue = parts[-1], " — ".join(parts[:-1])
+        items = []
+        for key, path in documents(folder):
+            code = path.stem.upper() if re.fullmatch(r"[a-zA-Z]\d+", path.stem) else ""
+            title = path.stem if path.name == key else key
+            if path.suffix.lower() == ".md":
+                with path.open(encoding="utf-8-sig", errors="replace") as f:
+                    line = f.readline().strip()
+                    if line.startswith("# "):
+                        title = line[2:]
+            items.append(dict(id=path.relative_to(ROOT).as_posix(), file=path, key=key,
+                              title=labels.get(key, title), alias=title, code=code,
+                              pdf=path.suffix.lower() == ".pdf"))
+        if items or "Внешние сервисы" in text:
+            order = {key: i for i, key in enumerate(labels)}
+            items.sort(key=lambda item: order.get(item["key"], len(order)))
+            groups[folder.name] = dict(name=name, venue=venue, docs=items)
+    return groups
+
+
+def colorize(code, lang, _):
+    try:
+        return highlight(code, get_lexer_by_name(lang), HtmlFormatter(nowrap=True))
+    except ClassNotFound:
+        return ""  # markdown-it escapes unhighlighted code
+
+
+md = MarkdownIt("commonmark", {"html": False, "highlight": colorize}).enable(["table", "strikethrough"])
+
+
+def article(doc, groups):
+    tokens = md.parse(doc["file"].read_text("utf-8-sig", errors="replace"))
+    pages = {d["id"] for group in groups.values() for d in group["docs"]}
+    toc = []
+    for i, token in enumerate(tokens):
+        if token.type == "heading_open" and token.tag == "h2":
+            anchor = f"section-{len(toc) + 1}"
+            token.attrSet("id", anchor)
+            toc.append((anchor, tokens[i + 1].content.strip("`")))
+        for link in token.children or []:
+            attr = "src" if link.type == "image" else "href"
+            url = link.attrGet(attr)
+            if url and not url.startswith("#") and not urlsplit(url).scheme:
+                target = urljoin("writeups/" + quote(doc["id"]), url)
+                key = unquote(urlsplit(target).path).removeprefix("writeups/")
+                if target.startswith("writeups/") and attr == "src":
+                    link.attrSet(attr, url_for("image", key=key))
+                elif target.startswith("writeups/") and key in pages:
+                    link.attrSet(attr, url_for("read", key=key, _anchor=urlsplit(url).fragment or None))
+                else:
+                    kind = "raw" if attr == "src" else "blob"
+                    link.attrSet(attr, f"{REPO}/{kind}/main/{target}")
+    return md.renderer.render(tokens, md.options, {}), toc
+
+
+@app.get("/images/<path:key>")
+def image(key):
+    path = ROOT / key
+    if (path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"}
+            or any(p.startswith(".") for p in Path(key).parts)
+            or not path.is_relative_to(ROOT) or path.resolve() != path or not path.is_file()):
+        abort(404)
+    return send_file(path)
+
+
+@app.template_filter()
+def plural(n, forms="райтап райтапа райтапов"):
+    units = n % 10 if not 11 <= n % 100 <= 14 else 0
+    return f'{n} {forms.split()[0 if units == 1 else 1 if 2 <= units <= 4 else 2]}'
+
+
+@app.get("/")
+@app.get("/<any(list,saved):view>/")
+@app.get("/category/<category>/")
+def home(category=None, view=None):
+    groups = catalog()
+    section = category
+    if section and section not in groups:
+        abort(404)
+    response = make_response(render_template("home.html", groups=groups, section=section,
+        total=sum(len(g["docs"]) for g in groups.values()), view=view,
+        repo=REPO, platform=PLATFORM))
+    response.add_etag()
+    return response.make_conditional(request)
+
+
+@app.get("/read/<path:key>/")
+def read(key):
+    groups = catalog()
+    section = key.split("/")[0]
+    docs = groups.get(section, {}).get("docs", [])
+    doc = next((d for d in docs if d["id"] == key), None)
+    if not doc:
+        abort(404)
+    body, toc = ("", []) if doc["pdf"] else article(doc, groups)
+    return render_template("read.html", group=groups[section], section=section, doc=doc,
+        body=body, toc=toc, repo=REPO, platform=PLATFORM)
+
+
+@app.get("/pdf/<path:key>")
+def pdf(key):
+    group = catalog().get(key.split("/")[0], {})
+    for doc in group.get("docs", []):
+        if doc["id"] == key and doc["pdf"]:
+            return send_file(doc["file"], mimetype="application/pdf")
+    abort(404)
+
+
+if __name__ == "__main__":
+    if "--pages" in sys.argv:
+        from flask_frozen import Freezer
+
+        app.config.update(FREEZER_BASE_URL="https://kotru21.github.io/ctf-writeups/",
+                          FREEZER_DESTINATION=ROOT.parent / "scratch/pages/ctf-writeups")
+        Freezer(app).freeze()
+    else:
+        serve(app, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "8000")))

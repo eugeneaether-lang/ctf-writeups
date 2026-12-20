@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap reader">
+  <nav class="crumbs" aria-label="Путь к райтапу">
+    <a href="{{ url_for('home') }}">Каталог</a> {{ icon('chevron-right') }}
+    <a href="{{ url_for('home', category=section) }}">{{ group.name }}</a> {{ icon('chevron-right') }}
+    <strong>{{ doc.code }} {{ doc.title }}</strong>
+    {{ bookmark(doc) }}
+  </nav>
+  {% if doc.pdf %}
+    {% set pdf = url_for('pdf', key=doc.id) %}
+    <div class="pdf-links">
+      <a href="{{ pdf }}" target="_blank" rel="noopener">Открыть PDF {{ icon('arrow-up-right') }}</a>
+      <a href="{{ pdf }}" download>Скачать {{ icon('download') }}</a>
+    </div>
+    <iframe src="{{ pdf }}#view=FitH" title="{{ doc.title }}"></iframe>
+  {% else %}
+    <div class="paper">
+      {% if toc %}
+      <details class="toc" open>
+        <summary>На этой странице</summary>
+        {% for anchor, label in toc %}<a href="#{{ anchor }}">{{ label }}</a>{% endfor %}
+      </details>
+      {% endif %}
+      <article>{{ body|safe }}</article>
+    </div>
+  {% endif %}
+  <nav class="adjacent" aria-label="Соседние райтапы">
+    {% set i = group.docs.index(doc) %}
+    {% if i > 0 %}
+      <a href="{{ url_for('read', key=group.docs[i-1].id) }}">{{ icon('arrow-left') }} {{ group.docs[i-1].title }}</a>
+    {% endif %}
+    {% if i + 1 < group.docs|length %}
+      <a class="next" href="{{ url_for('read', key=group.docs[i+1].id) }}">{{ group.docs[i+1].title }} {{ icon('arrow-right') }}</a>
+    {% endif %}
+  </nav>
+</div>
+{% endblock %}
