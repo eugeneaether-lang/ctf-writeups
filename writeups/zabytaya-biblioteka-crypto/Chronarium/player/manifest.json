@@ -1,0 +1,27 @@
+{
+  "archive": "chronarium/v2",
+  "modulus": 257,
+  "block_width": 3,
+  "storage": "Base64 of unsigned 16-bit big-endian residues",
+  "padding": "PKCS#7, block size 3 bytes",
+  "records": {
+    "calibration": {
+      "file": "calibration.enc",
+      "iv": [
+        19,
+        87,
+        203
+      ],
+      "sha256": "29295a99419ab294f5dcf604111a55bccbcc71af9b201813a89e3c6349de27ff"
+    },
+    "sands": {
+      "file": "sands.enc",
+      "iv": [
+        144,
+        8,
+        55
+      ],
+      "sha256": "297a3131a4f647a643fb40a28d4eada4145c6bdbd1d27eb9c0820ac7b7679d4c"
+    }
+  }
+}

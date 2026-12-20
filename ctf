@@ -15,7 +15,7 @@ STATE = ROOT / "scratch"
 PROJECT = "bsuir-web-2026-" + hashlib.sha256(os.fsencode(ROOT)).hexdigest()[:10]
 TASKS = {}
 for tier in ("easy", "medium", "hard", "insane"):
-    for file in sorted((ROOT / "challenges" / tier).glob("*/docker-compose.yml")):
+    for file in sorted((ROOT / "challenges" / "web" / tier).glob("*/docker-compose.yml")):
         TASKS[file.parent.name.split("-")[0]] = file
 
 

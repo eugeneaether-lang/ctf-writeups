@@ -1,0 +1,17 @@
+CHRONARIUM / service log 09
+
+City reference checked: MSK. The wall clocks are ahead by whole minutes.
+The feedback rack follows the wall layout, row for row, left to right.
+
+Three raw bytes per stroke. Both mixers are linear: the lens takes the
+incoming column, the rack takes the previous sealed column. Their outputs
+are added, then the fixed trim for each of the three channels. Counters
+run from 0 to 256.
+
+The IV goes into the output buffer before each reel starts. The lens and
+trim screws were left untouched between the test reel and the vault reel.
+
+Test input: one ASCII line, with LF immediately after the full stop:
+THE CLOCKS REMEMBER ALL.
+
+K.V.
