@@ -19,9 +19,9 @@ COPY entrypoint.sh flag-watch.sh /usr/local/bin/
 RUN addgroup -S app && adduser -S -G app app \
  && chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/flag-watch.sh
 
-EXPOSE 8080
+EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --retries=5 \
-  CMD wget -qO- http://127.0.0.1:8080/healthz >/dev/null 2>&1 || exit 1
+  CMD wget -qO- http://127.0.0.1:3000/healthz >/dev/null 2>&1 || exit 1
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-CMD ["gunicorn", "-b", "0.0.0.0:8080", "-w", "2", "--timeout", "30", "app:app"]
+CMD ["gunicorn", "-b", "0.0.0.0:3000", "-w", "2", "--timeout", "30", "app:app"]

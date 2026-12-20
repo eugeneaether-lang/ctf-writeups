@@ -3,6 +3,7 @@ import os
 import re
 import sys
 from contextlib import suppress
+from functools import cache
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
@@ -33,6 +34,27 @@ def asset(filename):
     """Invalidate cached styles and scripts only when the file changes."""
     version = sha256((Path(app.static_folder) / filename).read_bytes()).hexdigest()[:12]
     return url_for("static", filename=filename) + "?v=" + version
+
+
+@cache
+def static_size(path):
+    with Image.open(path) as image:
+        return image.size
+
+
+@app.template_global()
+def responsive_image(filename):
+    """Read dimensions once, but resolve URLs under the current wiki prefix."""
+    root = Path(app.static_folder)
+    original = root / filename
+    width, height = static_size(original)
+    src = url_for("static", filename=filename)
+    sources = {width: src}
+    for path in (root / "responsive").glob(f"{original.stem}-*{original.suffix}"):
+        w, _ = static_size(path)
+        sources[w] = url_for("static", filename=path.relative_to(root).as_posix())
+    return dict(src=src, width=width, height=height,
+                srcset=", ".join(f"{url} {w}w" for w, url in sorted(sources.items())))
 
 
 def children(folder):

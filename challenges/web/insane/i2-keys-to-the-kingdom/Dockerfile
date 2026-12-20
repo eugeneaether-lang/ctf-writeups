@@ -19,8 +19,8 @@ RUN a2enmod headers \
     && ln -s /run/klyuchnitsa.flag /flag.txt
 ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr \
     DB_DATABASE=/var/lib/klyuchnitsa/crm.sqlite LARAVEL_STORAGE_PATH=/tmp/klyuchnitsa
-EXPOSE 8080
+EXPOSE 3000
 HEALTHCHECK --interval=20s --timeout=4s --start-period=15s \
-    CMD curl -fsS http://127.0.0.1:8080/up | grep -qx ok
+    CMD curl -fsS http://127.0.0.1:3000/up | grep -qx ok
 ENTRYPOINT ["/usr/local/bin/klyuchnitsa-flags"]
 CMD ["apache2", "-f", "/etc/apache2/klyuchnitsa.conf", "-D", "FOREGROUND"]

@@ -3,7 +3,7 @@ services:
   app:
     build: .
     ports:
-    - 127.0.0.1:${CTF_PORT:-18101}:8080
+    - 127.0.0.1:${CTF_PORT:-18101}:3000
     environment:
       DB_HOST: db
       DB_USER: webapp

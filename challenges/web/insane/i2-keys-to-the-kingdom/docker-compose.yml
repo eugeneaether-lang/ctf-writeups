@@ -6,7 +6,7 @@ services:
       CRM_OPERATOR_PASSWORD: ${CTF_CRM_PASSWORD:?Run ./ctf up i2}
       FLAG: ${CTF_LOCAL_FLAG:?Run ./ctf up i2 from the repository root}
     ports:
-    - 127.0.0.1:${CTF_PORT:-18302}:8080
+    - 127.0.0.1:${CTF_PORT:-18302}:3000
     volumes:
     - crm:/var/lib/klyuchnitsa
     - /run

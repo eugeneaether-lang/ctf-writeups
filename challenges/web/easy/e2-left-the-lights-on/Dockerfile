@@ -34,7 +34,7 @@ COPY --from=gitbuild /repo/.git /app/public/.git
 # can clear a stale file at boot (see app/lib/panel.php).
 RUN addgroup -S app && adduser -S -G app app && chown -R app:app /app && chown app /run
 USER app
-EXPOSE 8080
+EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:8080/ >/dev/null 2>&1 || exit 1
-CMD ["sh", "-c", "rm -f /run/cyberflag.env; exec php -S 0.0.0.0:8080 -t /app/public /app/router.php"]
+  CMD wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1 || exit 1
+CMD ["sh", "-c", "rm -f /run/cyberflag.env; exec php -S 0.0.0.0:3000 -t /app/public /app/router.php"]

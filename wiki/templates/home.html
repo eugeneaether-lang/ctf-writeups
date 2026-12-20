@@ -1,9 +1,15 @@
 {% extends "base.html" %}
+{% set panorama = responsive_image('datacity.webp') %}
+{# With cover, the 3:1 panorama is wider than the screen on small devices. #}
+{% set panorama_sizes = '(max-width: 680px) 768px, (max-width: 770px) 1020px, max(100vw, 912px)' %}
 {% block content %}
 {% set symbols = {'web':'globe','crypto':'lock-keyhole','reverse':'cpu','stego':'image',
                   'osint':'scan-eye','pwn':'terminal','forensics':'fingerprint','misc':'gamepad-2','ai':'brain-circuit'} %}
 {% set grid = not section and not view %}
 <section class="hero">
+  <img class="panorama" alt="" width="{{ panorama.width }}" height="{{ panorama.height }}"
+       src="{{ panorama.src }}" srcset="{{ panorama.srcset }}" sizes="{{ panorama_sizes }}"
+       fetchpriority="high" draggable="false">
   <div class="wrap"><div class="hero-text">
     <div class="eyebrow">DataCity <span>//</span> {{ event }}</div>
     <h1>Библиотека райтапов<span aria-hidden="true">_</span></h1>
@@ -36,13 +42,20 @@
       {% endif %}
     </div>
     {% if grid %}
+    {% set art = responsive_image('locations.webp') %}
     <div class="grid">
       {% for key, group in groups.items() %}
       {% set cat = group.name|lower %}
       <a class="location" data-cat="{{ cat }}"
          {% if group.docs %}href="{{ url_for('home', category=key) }}"
          {% else %}href="{{ platform }}" target="_blank" rel="noopener"{% endif %}>
-        {% if cat in symbols %}<div class="art"></div>{% endif %}
+        {% if cat in symbols %}
+        <div class="art">
+          <img alt="" width="{{ art.width }}" height="{{ art.height }}" src="{{ art.src }}"
+               srcset="{{ art.srcset }}" sizes="(max-width: 680px) 432px, (max-width: 1150px) 444px, 492px"
+               decoding="async" draggable="false">
+        </div>
+        {% endif %}
         <h3>{{ icon(symbols.get(cat, 'folder')) }}{{ group.name }}</h3>
         <p>{{ group.venue }}</p>
         <span>

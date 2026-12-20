@@ -3,12 +3,12 @@ services:
   app:
     build: ./app
     ports:
-    - 127.0.0.1:${CTF_PORT:-18202}:8080
+    - 127.0.0.1:${CTF_PORT:-18202}:3000
     environment:
       FLAG: ${CTF_LOCAL_FLAG:?Run ./ctf up h2 from the repository root}
       BOT_URL: http://bot:3000/visit
       BOT_SECRET: ${CTF_BOT_SECRET:?Run ./ctf up h2}
-      SELF_ORIGIN: http://app:8080
+      SELF_ORIGIN: http://app:3000
     depends_on:
     - bot
     tmpfs:
@@ -27,7 +27,7 @@ services:
     build: ./bot
     environment:
       BOT_SECRET: ${CTF_BOT_SECRET:?Run ./ctf up h2}
-      APP_ORIGIN: http://app:8080
+      APP_ORIGIN: http://app:3000
     tmpfs:
     - /tmp
     cap_drop:

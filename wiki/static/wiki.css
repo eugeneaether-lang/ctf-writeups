@@ -58,11 +58,15 @@ header a { min-height: 44px }
 nav a:hover, [aria-current], .bookmark:hover, [aria-pressed=true], .pdf-links a:hover, .back:hover { color: var(--cyan) }
 
 /* Search */
-.hero {
-  padding: 52px 0 60px;
+.hero { position: relative; isolation: isolate; padding: 52px 0 60px }
+.panorama, .hero::before {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+.panorama { z-index: -2; object-fit: cover; object-position: 50% 49% }
+.hero::before {
+  content: ''; z-index: -1;
   background: linear-gradient(0deg, var(--bg), transparent 24%),
-              linear-gradient(90deg, #060912c9, #06091280 48%, transparent 66%),
-              url(datacity.webp) 50% 49% / cover;
+              linear-gradient(90deg, #060912c9, #06091280 48%, transparent 66%);
 }
 .eyebrow { display: flex; align-items: center; gap: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--cyan); font: 14px/20px var(--mono) }
 .eyebrow::before { content: ''; height: 2px; width: 32px; background: currentColor }
@@ -94,15 +98,14 @@ output:not(:empty) { text-align: center; min-width: 4ch; color: var(--muted); fo
 .switch a:hover { color: white }
 .switch [aria-current] { color: var(--cyan); background: #12323f }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px }
-[data-cat=web]       { --pos: 0 0 }
-[data-cat=crypto]    { --pos: 50% 0; --accent: #ffbf42 }
-[data-cat=reverse]   { --pos: 100% 0; --accent: #c88cff }
-[data-cat=stego]     { --pos: 0 49%; --accent: #ff71c8 }
-[data-cat=osint]     { --pos: 50% 49%; --accent: #40eb9a }
-[data-cat=pwn]       { --pos: 100% 49%; --accent: #ff6865 }
-[data-cat=forensics] { --pos: 0 98%; --accent: #5ab5ff }
-[data-cat=misc]      { --pos: 50% 98%; --accent: #b3f74f }
-[data-cat=ai]        { --pos: 100% 98%; --accent: #41e7dd }
+[data-cat=crypto]    { --col: 1;           --accent: #ffbf42 }
+[data-cat=reverse]   { --col: 2;           --accent: #c88cff }
+[data-cat=stego]     {           --row: 1; --accent: #ff71c8 }
+[data-cat=osint]     { --col: 1; --row: 1; --accent: #40eb9a }
+[data-cat=pwn]       { --col: 2; --row: 1; --accent: #ff6865 }
+[data-cat=forensics] {           --row: 2; --accent: #5ab5ff }
+[data-cat=misc]      { --col: 1; --row: 2; --accent: #b3f74f }
+[data-cat=ai]        { --col: 2; --row: 2; --accent: #41e7dd }
 .location {
   min-height: 178px; display: flex; flex-direction: column; align-items: start;
   padding: 26px 22px; isolation: isolate; overflow: hidden; position: relative;
@@ -111,8 +114,13 @@ output:not(:empty) { text-align: center; min-width: 4ch; color: var(--muted); fo
 }
 .art {
   position: absolute; z-index: -1; width: 45%; max-width: 164px; aspect-ratio: 1; top: 51%; right: 10px;
-  transform: translateY(-50%); background: url(locations.webp) var(--pos) / 300% 305%;
+  transform: translateY(-50%); overflow: hidden;
   mix-blend-mode: lighten; transition: transform .32s;
+}
+/* The nine cards share one sprite. Adjacent rows include a narrow gutter. */
+.art img {
+  position: absolute; width: 300%; height: 305%;
+  left: calc(-100% * var(--col, 0)); top: calc(-100.45% * var(--row, 0));
 }
 .location h3 { font-size: 26px; gap: 12px; letter-spacing: -.015em; overflow-wrap: anywhere; max-width: 100% }
 .location h3 .icon { width: 25px; height: 25px; color: var(--accent) }
@@ -208,7 +216,7 @@ iframe { width: 100%; height: 80vh; border: 1px solid var(--line); border-radius
   .github { margin: 0 }
   .platform { padding: 0 }
   header a span, kbd { display: none }
-  .hero { background-position: 60% 50% }
+  .panorama { object-position: 60% 50% }
   input { padding-right: 12px }
   .hero h1 { max-width: 52vw; font-size: 38px }
   .search { max-width: 470px; font-size: 16px }
@@ -219,11 +227,11 @@ iframe { width: 100%; height: 80vh; border: 1px solid var(--line); border-radius
 @media (max-width: 680px) {
   .wrap { width: calc(100% - 36px) }
   .grid { grid-template-columns: minmax(0,1fr) }
-  .hero {
-    padding: 34px 0 24px;
+  .hero { padding: 34px 0 24px }
+  .panorama { height: 256px; object-position: 65% top }
+  .hero::before {
     background: linear-gradient(0deg, var(--bg), #06091280 30%, transparent 54%),
-                linear-gradient(90deg, #060912ea, #060912a0 38%, transparent 71%),
-                url(datacity.webp) 65% top / auto 256px no-repeat;
+                linear-gradient(90deg, #060912ea, #060912a0 38%, transparent 71%);
   }
   .hero h1 { font-size: clamp(31px, 8.7vw, 42px); line-height: 1.06; max-width: 56vw; margin: 14px 0 20px }
   .eyebrow { font-size: 11px; gap: 8px; letter-spacing: .08em }

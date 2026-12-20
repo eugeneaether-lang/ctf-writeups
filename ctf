@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Управление локальными заданиями BSUIR CTF 2026. Только стандартная библиотека."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import getpass
 import hashlib
+from http.client import HTTPConnection, HTTPException
+import json
 import os
 from pathlib import Path
 import secrets
@@ -43,11 +46,69 @@ def compose(code, env_file, *args, port=None, capture=False):
         env.pop(key, None)
     if port is not None:
         env["CTF_PORT"] = str(port)
+    output = sys.stderr if args[0] == "up" else None
     return subprocess.run(
         ["docker", "compose", "-p", PROJECT + "-" + code, "--env-file", str(env_file),
          "-f", str(TASKS[code]), *args],
-        cwd=ROOT, env=env, check=True, text=True, stdout=subprocess.PIPE if capture else None,
+        cwd=ROOT, env=env, check=True, text=True, stdout=subprocess.PIPE if capture else output,
     ).stdout
+
+
+def has_binding(code, path, binding):
+    container = compose(code, path, "ps", "--all", "--quiet", "app", capture=True).strip()
+    if not container:
+        return False
+    # В отличие от compose port, inspect показывает и порты остановленного контейнера.
+    raw = subprocess.check_output(
+        ["docker", "container", "inspect", "--format", "{{json .HostConfig.PortBindings}}", container],
+        text=True,
+    )
+    return json.loads(raw) == {
+        f"{binding['target']}/tcp": [{"HostIp": binding["host_ip"], "HostPort": str(binding["published"])}]
+    }
+
+
+def start(code, port=None, *, reuse=False):
+    path = local_env(code)
+    config = json.loads(compose(code, path, "config", "--format", "json", port=port, capture=True))
+    binding, = config["services"]["app"]["ports"]
+    if binding.get("host_ip") != "127.0.0.1" or not binding.get("published"):
+        raise ValueError("у app должен быть фиксированный порт на 127.0.0.1")
+    address = f"{binding['host_ip']}:{binding['published']}"
+
+    # Сохраняем контейнеры с правильными портами, даже если они остановлены.
+    mode = "--no-recreate" if reuse and has_binding(code, path, binding) else "--build"
+    compose(code, path, "up", mode, "--detach", "--wait", "--wait-timeout", "240", port=port)
+    published = compose(code, path, "port", "app", str(binding["target"]), port=port, capture=True)
+    if published.strip() != address:
+        raise ValueError(f"ожидался {address}, опубликован {published.strip()}. Проверьте ./ctf status {code}")
+
+    # Внутренняя проверка Docker не гарантирует доступность сайта с хоста.
+    connection = HTTPConnection(address, timeout=5)
+    try:
+        connection.request("GET", "/")
+        response = connection.getresponse()
+        if not 200 <= response.status < 400:
+            raise ValueError(f"{address} вернул HTTP {response.status}")
+    finally:
+        connection.close()
+    return f"http://{address}/"
+
+
+def start_all():
+    failed = []
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        jobs = {code: pool.submit(start, code, reuse=True) for code in TASKS}
+        for code, job in jobs.items():
+            try:
+                print(f"{code.upper()}  {job.result()}", flush=True)
+            except (OSError, HTTPException, ValueError, subprocess.CalledProcessError) as error:
+                failed.append(code.upper())
+                print(f"{code.upper()}  {error}", file=sys.stderr)
+    if failed:
+        print("Не запустились на штатных портах: " + ", ".join(failed), file=sys.stderr)
+        return 1
+    return 0
 
 
 def main():
@@ -55,12 +116,13 @@ def main():
     commands = cli.add_subparsers(dest="action", required=True)
     commands.add_parser("list", help="показать задания")
     for name, desc in [
-        ("up", "собрать и запустить"), ("status", "показать состояние и порты"),
+        ("up", "запустить все задания или одно по коду"), ("status", "показать состояние и порты"),
         ("logs", "показать последние сообщения"), ("check", "сверить ответ локально"),
         ("down", "удалить контейнеры, тома и локальный ответ задания"),
     ]:
         cmd = commands.add_parser(name, help=desc)
-        cmd.add_argument("code", type=str.lower, choices=TASKS, metavar="ID")
+        cmd.add_argument("code", type=str.lower, choices=TASKS, metavar="ID",
+                         nargs="?" if name == "up" else None)
         if name == "up":
             cmd.add_argument("--port", type=int, help="другой порт на 127.0.0.1")
     args = cli.parse_args()
@@ -71,16 +133,18 @@ def main():
         return 0
 
     code = args.code
-    path = STATE / (code + ".env")
     if args.action == "up":
+        if code is None:
+            if args.port is not None:
+                cli.error("для --port укажите код одного задания")
+            return start_all()
         if args.port is not None and not 1024 <= args.port <= 65535:
             cli.error("укажите порт от 1024 до 65535")
-        path = local_env(code)
-        compose(code, path, "up", "--build", "--detach", "--wait", "--wait-timeout", "240", port=args.port)
-        target = "3000" if code == "m3" else "8080"
-        address = compose(code, path, "port", "app", target, port=args.port, capture=True)
-        print(f"Открыть в браузере → http://{address.strip()}/")
-    elif not path.is_file():
+        print(f"Открыть в браузере → {start(code, args.port)}")
+        return 0
+
+    path = STATE / (code + ".env")
+    if not path.is_file():
         cli.error(f"нет локального экземпляра {code.upper()}. Сначала выполните ./ctf up {code}")
     elif args.action == "status":
         compose(code, path, "ps", "--all")
@@ -107,7 +171,7 @@ if __name__ == "__main__":
         sys.exit(main())
     except subprocess.CalledProcessError as error:
         sys.exit(error.returncode)
-    except (OSError, EOFError) as error:
+    except (OSError, EOFError, HTTPException, ValueError) as error:
         sys.exit(str(error))
     except KeyboardInterrupt:
         sys.exit(130)

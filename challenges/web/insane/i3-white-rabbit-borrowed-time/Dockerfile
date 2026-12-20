@@ -28,8 +28,8 @@ RUN useradd -r -u 10001 -g users app \
  && chown app /run
 
 USER app
-EXPOSE 8080
+EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --retries=5 \
-  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=2).read()==b'ok' else 1)"
+  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:3000/healthz',timeout=2).read()==b'ok' else 1)"
 
-CMD ["uvicorn", "server:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1"]
+CMD ["uvicorn", "server:app", "--host", "0.0.0.0", "--port", "3000", "--workers", "1"]

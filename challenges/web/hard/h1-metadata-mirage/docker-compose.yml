@@ -3,7 +3,7 @@ services:
   app:
     build: ./app
     ports:
-    - 127.0.0.1:${CTF_PORT:-18201}:8080
+    - 127.0.0.1:${CTF_PORT:-18201}:3000
     networks:
       edge:
         aliases:

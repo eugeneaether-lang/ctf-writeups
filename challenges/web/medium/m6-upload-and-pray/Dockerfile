@@ -9,10 +9,10 @@
 # `.htaccess` is inert (AllowOverride None).
 FROM php:8.3-apache-bookworm@sha256:51b3ad7e358589246e2b0bc3b6b6ad4c29d955fe23bd327c3d74232ac80e1c0d
 
-# Serve on 8080 (platform maps it); harden Apache; set upload limits.
+# Serve on 3000 (platform maps it); harden Apache; set upload limits.
 RUN set -eux; \
-    sed -ri 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf; \
-    sed -ri 's/:80>/:8080>/' /etc/apache2/sites-available/000-default.conf; \
+    sed -ri 's/^Listen 80$/Listen 3000/' /etc/apache2/ports.conf; \
+    sed -ri 's/:80>/:3000>/' /etc/apache2/sites-available/000-default.conf; \
     a2dismod -f autoindex >/dev/null 2>&1 || true; \
     printf '%s\n' \
       'ServerName localhost' \
@@ -45,10 +45,10 @@ RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/flag-watch.sh \
  && mkdir -p /var/www/html/uploads \
  && chown -R www-data:www-data /var/www/html/uploads
 
-EXPOSE 8080
+EXPOSE 3000
 # Use PHP for the probe (no curl/wget in the base image).
 HEALTHCHECK --interval=30s --timeout=3s --retries=5 \
-  CMD php -r '$s=@file_get_contents("http://127.0.0.1:8080/healthz");exit(is_string($s)&&strpos($s,"ok")===0?0:1);' || exit 1
+  CMD php -r '$s=@file_get_contents("http://127.0.0.1:3000/healthz");exit(is_string($s)&&strpos($s,"ok")===0?0:1);' || exit 1
 
 # Apache starts as root (master), workers drop to www-data; the entrypoint seeds the flag first.
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

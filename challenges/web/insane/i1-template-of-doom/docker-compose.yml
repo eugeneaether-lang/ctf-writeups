@@ -3,7 +3,7 @@ services:
   app:
     build: .
     ports:
-    - 127.0.0.1:${CTF_PORT:-18301}:8080
+    - 127.0.0.1:${CTF_PORT:-18301}:3000
     environment:
       FLAG: ${CTF_LOCAL_FLAG:?Run ./ctf up i1 from the repository root}
     cap_drop:

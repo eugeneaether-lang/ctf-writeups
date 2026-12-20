@@ -30,7 +30,8 @@
   <link rel="preload" href="{{ url_for('static', filename='fonts/' ~ font ~ '.woff2') }}" as="font" type="font/woff2" crossorigin>
   {% endfor %}
   {% if not doc %}
-  <link rel="preload" href="{{ url_for('static', filename='datacity.webp') }}" as="image" fetchpriority="high">
+  <link rel="preload" as="image" href="{{ panorama.src }}" imagesrcset="{{ panorama.srcset }}"
+        imagesizes="{{ panorama_sizes }}" fetchpriority="high">
   <script>if (new URLSearchParams(location.search).get('q')) document.documentElement.classList.add('filtering')</script>
   {% endif %}
   <script defer src="{{ asset('wiki.js') }}" onerror="document.documentElement.classList.remove('filtering')"></script>
@@ -40,7 +41,8 @@
     <nav class="wrap" aria-label="Основное меню">
       <a class="skip" href="#main">К содержимому</a>
       <a class="brand" href="{{ url_for('home') }}" translate="no" draggable="false">
-        <img width="165" height="20" src="{{ url_for('static', filename='brand/bsuir-ctf.svg') }}" alt="{{ site }}" draggable="false">
+        {% set logo = url_for('static', filename='brand/bsuir-ctf.svg') %}
+        <img width="165" height="20" src="{{ logo }}" srcset="{{ logo }} 1x" alt="{{ site }}" draggable="false">
         <span>Wiki</span>
       </a>
       <a class="tab" href="{{ url_for('home') }}" {% if view != 'saved' %}aria-current="page"{% endif %} aria-label="Каталог">

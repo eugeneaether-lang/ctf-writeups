@@ -8,7 +8,11 @@
 
 **Запускайте задания на своей машине в изолированной среде.** Они содержат намеренные уязвимости. Порты привязаны к `127.0.0.1`. Не выставляйте стенды в интернет и не вводите в них настоящие пароли.
 
-Запустите первое задание из корня репозитория.
+Чтобы запустить все сайты из корня репозитория, выполните `./ctf up`. Команда дождётся готовности контейнеров, проверит доступность страниц и выведет адреса. После перезапуска Docker снова выполните `./ctf up`.
+
+Общий запуск сохраняет контейнеры со штатными портами. Если раньше вы указали другой порт через `--port` или используете старую версию с внутренним портом 8080, команда пересоздаст такой экземпляр с настройками из Compose. При этом временные данные могут сброситься.
+
+Для запуска одного задания укажите его код.
 
 ```sh
 ./ctf up e1
@@ -25,26 +29,26 @@
 <a id="tasks"></a>
 ## Задания
 
-Название ведёт к условию. В последнем столбце ссылки на разборы. В [указателе райтапов](../../writeups/magic-city-web/README.md) раскрыты темы заданий.
+Название ведёт к условию. Ссылка в столбце «Локальный сайт» откроется после запуска задания. В [указателе райтапов](../../writeups/magic-city-web/README.md) раскрыты темы заданий.
 
-| Код | Задание | Уровень | Запуск | Порт | Разбор |
-|:---|:---|:---|:---|---:|:---|
-| E1 | [Ковчег](easy/e1-token-of-trust/README.md) | Easy | `./ctf up e1` | 18001 | [Райтап](../../writeups/magic-city-web/e1.md) |
-| E2 | [Светоч](easy/e2-left-the-lights-on/README.md) | Easy | `./ctf up e2` | 18002 | [Райтап](../../writeups/magic-city-web/e2.md) |
-| E3 | [Сальдо](easy/e3-not-my-account/README.md) | Easy | `./ctf up e3` | 18003 | [Райтап](../../writeups/magic-city-web/e3.md) |
-| E4 | [Проводник](easy/e4-trust-the-redirect/README.md) | Easy | `./ctf up e4` | 18004 | [Райтап](../../writeups/magic-city-web/e4.md) |
-| M1 | [Хранилище](medium/m1-filtered-but-not-safe/README.md) | Medium | `./ctf up m1` | 18101 | [Райтап](../../writeups/magic-city-web/m1.md) |
-| M2 | [Домовой](medium/m2-no-sql-no-problem/README.md) | Medium | `./ctf up m2` | 18102 | [Райтап](../../writeups/magic-city-web/m2.md) |
-| M3 | [Рубеж](medium/m3-middleware-mirage/README.md) | Medium | `./ctf up m3` | 18103 | [Райтап](../../writeups/magic-city-web/m3.md) |
-| M4 | [Отклик](medium/m4-polluted/README.md) | Medium | `./ctf up m4` | 18104 | [Райтап](../../writeups/magic-city-web/m4.md) |
-| M5 | [Читальня](medium/m5-read-between-the-logs/README.md) | Medium | `./ctf up m5` | 18105 | [Райтап](../../writeups/magic-city-web/m5.md) |
-| M6 | [Галерейка](medium/m6-upload-and-pray/README.md) | Medium | `./ctf up m6` | 18106 | [Райтап](../../writeups/magic-city-web/m6.md) |
-| H1 | [Зеркало](hard/h1-metadata-mirage/README.md) | Hard | `./ctf up h1` | 18201 | [Райтап](../../writeups/magic-city-web/h1.md) |
-| H2 | [Обращеніе](hard/h2-report-to-admin/README.md) | Hard | `./ctf up h2` | 18202 | [Райтап](../../writeups/magic-city-web/h2.md) |
-| H3 | [Копилка](hard/h3-ask-nicely/README.md) | Hard | `./ctf up h3` | 18203 | [Райтап](../../writeups/magic-city-web/h3.md) |
-| I1 | [Вѣстникъ](insane/i1-template-of-doom/README.md) | Insane | `./ctf up i1` | 18301 | [Райтап](../../writeups/magic-city-web/i1.md) |
-| I2 | [Keys to the Kingdom](insane/i2-keys-to-the-kingdom/README.md) | Insane | `./ctf up i2` | 18302 | [Райтап](../../writeups/magic-city-web/i2.md) |
-| I3 | [White Rabbit: Borrowed Time](insane/i3-white-rabbit-borrowed-time/README.md) | Insane | `./ctf up i3` | 18303 | [Райтап](../../writeups/magic-city-web/i3.md) |
+| Код | Задание | Уровень | Запуск | Локальный сайт | Разбор |
+|:---|:---|:---|:---|:---|:---|
+| E1 | [Ковчег](easy/e1-token-of-trust/README.md) | Easy | `./ctf up e1` | [http://127.0.0.1:18001/](http://127.0.0.1:18001/) | [Райтап](../../writeups/magic-city-web/e1.md) |
+| E2 | [Светоч](easy/e2-left-the-lights-on/README.md) | Easy | `./ctf up e2` | [http://127.0.0.1:18002/](http://127.0.0.1:18002/) | [Райтап](../../writeups/magic-city-web/e2.md) |
+| E3 | [Сальдо](easy/e3-not-my-account/README.md) | Easy | `./ctf up e3` | [http://127.0.0.1:18003/](http://127.0.0.1:18003/) | [Райтап](../../writeups/magic-city-web/e3.md) |
+| E4 | [Проводник](easy/e4-trust-the-redirect/README.md) | Easy | `./ctf up e4` | [http://127.0.0.1:18004/](http://127.0.0.1:18004/) | [Райтап](../../writeups/magic-city-web/e4.md) |
+| M1 | [Хранилище](medium/m1-filtered-but-not-safe/README.md) | Medium | `./ctf up m1` | [http://127.0.0.1:18101/](http://127.0.0.1:18101/) | [Райтап](../../writeups/magic-city-web/m1.md) |
+| M2 | [Домовой](medium/m2-no-sql-no-problem/README.md) | Medium | `./ctf up m2` | [http://127.0.0.1:18102/](http://127.0.0.1:18102/) | [Райтап](../../writeups/magic-city-web/m2.md) |
+| M3 | [Рубеж](medium/m3-middleware-mirage/README.md) | Medium | `./ctf up m3` | [http://127.0.0.1:18103/](http://127.0.0.1:18103/) | [Райтап](../../writeups/magic-city-web/m3.md) |
+| M4 | [Отклик](medium/m4-polluted/README.md) | Medium | `./ctf up m4` | [http://127.0.0.1:18104/](http://127.0.0.1:18104/) | [Райтап](../../writeups/magic-city-web/m4.md) |
+| M5 | [Читальня](medium/m5-read-between-the-logs/README.md) | Medium | `./ctf up m5` | [http://127.0.0.1:18105/](http://127.0.0.1:18105/) | [Райтап](../../writeups/magic-city-web/m5.md) |
+| M6 | [Галерейка](medium/m6-upload-and-pray/README.md) | Medium | `./ctf up m6` | [http://127.0.0.1:18106/](http://127.0.0.1:18106/) | [Райтап](../../writeups/magic-city-web/m6.md) |
+| H1 | [Зеркало](hard/h1-metadata-mirage/README.md) | Hard | `./ctf up h1` | [http://127.0.0.1:18201/](http://127.0.0.1:18201/) | [Райтап](../../writeups/magic-city-web/h1.md) |
+| H2 | [Обращеніе](hard/h2-report-to-admin/README.md) | Hard | `./ctf up h2` | [http://127.0.0.1:18202/](http://127.0.0.1:18202/) | [Райтап](../../writeups/magic-city-web/h2.md) |
+| H3 | [Копилка](hard/h3-ask-nicely/README.md) | Hard | `./ctf up h3` | [http://127.0.0.1:18203/](http://127.0.0.1:18203/) | [Райтап](../../writeups/magic-city-web/h3.md) |
+| I1 | [Вѣстникъ](insane/i1-template-of-doom/README.md) | Insane | `./ctf up i1` | [http://127.0.0.1:18301/](http://127.0.0.1:18301/) | [Райтап](../../writeups/magic-city-web/i1.md) |
+| I2 | [Keys to the Kingdom](insane/i2-keys-to-the-kingdom/README.md) | Insane | `./ctf up i2` | [http://127.0.0.1:18302/](http://127.0.0.1:18302/) | [Райтап](../../writeups/magic-city-web/i2.md) |
+| I3 | [White Rabbit: Borrowed Time](insane/i3-white-rabbit-borrowed-time/README.md) | Insane | `./ctf up i3` | [http://127.0.0.1:18303/](http://127.0.0.1:18303/) | [Райтап](../../writeups/magic-city-web/i3.md) |
 
 ## Управление стендом
 
@@ -53,6 +57,8 @@
 | Команда | Действие |
 |:---|:---|
 | `./ctf list` | Показать каталог без спойлеров |
+| `./ctf up` | Запустить все задания на портах из таблицы |
+| `./ctf up m3` | Собрать и запустить только M3 на штатном порту |
 | `./ctf up m3 --port 19000` | Запустить M3 на [свободном порту 19000](http://127.0.0.1:19000/) |
 | `./ctf status m3` | Посмотреть состояние контейнеров и фактический порт |
 | `./ctf logs m3` | Показать последние 100 строк журналов каждого сервиса |
