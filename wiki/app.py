@@ -2,12 +2,15 @@
 import os
 import re
 import sys
+from contextlib import suppress
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from flask import Flask, abort, jsonify, make_response, render_template, request, send_file, url_for
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
+from PIL import Image
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import get_lexer_by_name
@@ -42,25 +45,33 @@ def index(folder):
     path = folder / "README.md"
     text = path.read_text("utf-8-sig", errors="replace") if path.is_file() and not path.is_symlink() else ""
     links = re.findall(r"\[([^\]]+)\]\(([^)]+)\)", text)
-    return text, {unquote(url).removeprefix("./").removesuffix("/README.md"): title for title, url in links}
+    labels = {}
+    for title, url in links:
+        key = unquote(url).removeprefix("./")
+        labels.setdefault(re.sub(r"/(?:README|WRITEUP)\.md$", "", key, flags=re.I), title)
+    return text, labels
 
 
 def priority(path):
     name = path.name.lower()
+    if name == "writeup.md":
+        return 0
     if name.endswith(".pdf"):
-        return 0 if name.startswith("writeup") else 1
-    return {"writeup.md": 2, "readme.md": 3}.get(name, 4)
+        return 1 if name.startswith("writeup") else 2
+    return 3 if name == "readme.md" else 4
 
 
 def documents(folder):
-    # A direct file is one article. A task directory has one primary document.
+    # Each task has one primary document and may keep its original PDF.
     for path in children(folder):
         if path.is_dir():
             files = [p for p in children(path) if p.is_file() and p.suffix.lower() in (".md", ".pdf")]
             if files:
-                yield path.name, min(files, key=priority)
+                files.sort(key=priority)
+                original = next((p for p in files if p.suffix.lower() == ".pdf"), None)
+                yield path.name, files[0], original
         elif path.name.lower() != "readme.md" and path.suffix.lower() in (".md", ".pdf"):
-            yield path.name, path
+            yield path.name, path, path if path.suffix.lower() == ".pdf" else None
 
 
 def source_index():
@@ -92,7 +103,7 @@ def catalog():
         parts = re.split(" [·—] ", heading)
         name, venue = parts[-1], " — ".join(parts[:-1])
         items = []
-        for key, path in documents(folder):
+        for key, path, original in documents(folder):
             code = path.stem.upper() if re.fullmatch(r"[a-zA-Z]\d+", path.stem) else ""
             title = path.stem if path.name == key else key
             source = sources.get((name.casefold(), title.casefold()))
@@ -103,7 +114,8 @@ def catalog():
                         title = line[2:]
             items.append(dict(id=path.relative_to(ROOT).as_posix(), file=path, key=key,
                               title=labels.get(key, title), alias=title, code=code, source=source,
-                              pdf=path.suffix.lower() == ".pdf"))
+                              pdf=path == original,
+                              pdf_id=original.relative_to(ROOT).as_posix() if original else None))
         if items or "Внешние сервисы" in text:
             order = {key: i for i, key in enumerate(labels)}
             items.sort(key=lambda item: order.get(item["key"], len(order)))
@@ -121,25 +133,58 @@ def colorize(code, lang, _):
 md = MarkdownIt("commonmark", {"html": False, "highlight": colorize}).enable(["table", "strikethrough"])
 
 
+def image_path(key):
+    path = ROOT / key
+    if (path.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"}
+            and not any(p.startswith(".") for p in Path(key).parts)
+            and path.is_relative_to(ROOT) and path.resolve() == path and path.is_file()):
+        return path
+
+
+def article_image(token, image, key):
+    url = url_for("image", key=key)
+    image.attrSet("src", url)
+    path = image_path(key)
+    if path:
+        # Keep the article readable even when this Pillow build lacks a codec.
+        with suppress(OSError, Image.DecompressionBombError), Image.open(path) as picture:
+            scale = 2 if path.stem.endswith("@2x") else 1
+            image.attrSet("width", round(picture.width / scale))
+            image.attrSet("height", round(picture.height / scale))
+    # A standalone screenshot can open full-size. Preserve authored links and inline images.
+    if len(token.children) == 1:
+        attrs = {"href": url, "target": "_blank", "rel": "noopener", "class": "full-image"}
+        token.children = [Token("link_open", "a", 1, attrs), image, Token("link_close", "a", -1)]
+
+
 def article(doc, groups):
     tokens = md.parse(doc["file"].read_text("utf-8-sig", errors="replace"))
-    pages = {d["id"] for group in groups.values() for d in group["docs"]}
+    pages = {}
+    for group in groups.values():
+        for item in group["docs"]:
+            pages[item["id"]] = "read"
+            if item["pdf_id"] and not item["pdf"]:
+                pages[item["pdf_id"]] = "pdf"
     toc = []
     for i, token in enumerate(tokens):
         if token.type == "heading_open" and token.tag == "h2":
             anchor = f"section-{len(toc) + 1}"
             token.attrSet("id", anchor)
-            toc.append((anchor, tokens[i + 1].content.strip("`")))
+            label = md.renderer.renderInlineAsText(tokens[i + 1].children, md.options, {})
+            toc.append((anchor, label))
         for link in token.children or []:
             attr = "src" if link.type == "image" else "href"
+            if attr == "src":
+                link.attrSet("loading", "lazy")
+                link.attrSet("decoding", "async")
             url = link.attrGet(attr)
             if url and not url.startswith("#") and not urlsplit(url).scheme:
                 target = urljoin("writeups/" + quote(doc["id"]), url)
                 key = unquote(urlsplit(target).path).removeprefix("writeups/")
                 if target.startswith("writeups/") and attr == "src":
-                    link.attrSet(attr, url_for("image", key=key))
+                    article_image(token, link, key)
                 elif target.startswith("writeups/") and key in pages:
-                    link.attrSet(attr, url_for("read", key=key, _anchor=urlsplit(url).fragment or None))
+                    link.attrSet(attr, url_for(pages[key], key=key, _anchor=urlsplit(url).fragment or None))
                 else:
                     kind = "raw" if attr == "src" else "blob"
                     link.attrSet(attr, f"{REPO}/{kind}/main/{target}")
@@ -148,10 +193,8 @@ def article(doc, groups):
 
 @app.get("/images/<path:key>")
 def image(key):
-    path = ROOT / key
-    if (path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"}
-            or any(p.startswith(".") for p in Path(key).parts)
-            or not path.is_relative_to(ROOT) or path.resolve() != path or not path.is_file()):
+    path = image_path(key)
+    if not path:
         abort(404)
     return send_file(path)
 
@@ -182,9 +225,11 @@ def read(key):
     groups = catalog()
     section = key.split("/")[0]
     docs = groups.get(section, {}).get("docs", [])
-    doc = next((d for d in docs if d["id"] == key), None)
+    doc = next((d for d in docs if key in (d["id"], d["pdf_id"])), None)
     if not doc:
         abort(404)
+    if key != doc["id"]:
+        return render_template("moved.html", doc=doc)
     body, toc = ("", []) if doc["pdf"] else article(doc, groups)
     return render_template("read.html", group=groups[section], section=section, doc=doc,
         body=body, toc=toc, repo=REPO, platform=PLATFORM)
@@ -194,8 +239,8 @@ def read(key):
 def pdf(key):
     group = catalog().get(key.split("/")[0], {})
     for doc in group.get("docs", []):
-        if doc["id"] == key and doc["pdf"]:
-            return send_file(doc["file"], mimetype="application/pdf")
+        if doc["pdf_id"] == key:
+            return send_file(ROOT / doc["pdf_id"], mimetype="application/pdf")
     abort(404)
 
 
@@ -229,6 +274,16 @@ if __name__ == "__main__":
         base_url = os.environ.get("PAGES_URL", f"https://{OWNER.lower()}.github.io/{PROJECT}/")
         app.config.update(FREEZER_BASE_URL=base_url.rstrip("/") + "/",
                           FREEZER_DESTINATION=ROOT.parent / "scratch/pages" / PROJECT)
-        Freezer(app).freeze()
+        freezer = Freezer(app)
+
+        @freezer.register_generator
+        def previous_links():
+            # Old /read/ links are no longer reachable from the catalog.
+            for group in catalog().values():
+                for doc in group["docs"]:
+                    if doc["pdf_id"] and not doc["pdf"]:
+                        yield "read", {"key": doc["pdf_id"]}
+
+        freezer.freeze()
     else:
         serve(app, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "8000")))

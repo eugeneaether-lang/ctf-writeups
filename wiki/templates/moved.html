@@ -1,0 +1,14 @@
+{% set article = url_for('read', key=doc.id) -%}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url={{ article }}">
+  <link rel="canonical" href="{{ url_for('read', key=doc.id, _external=true) }}">
+  <title>{{ doc.title }} — {{ event }}</title>
+</head>
+<body>
+  <a href="{{ article }}">Читать райтап «{{ doc.title }}»</a>
+</body>
+</html>

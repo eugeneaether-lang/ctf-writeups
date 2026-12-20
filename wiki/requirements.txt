@@ -3,3 +3,4 @@ markdown-it-py>=4,<5
 Pygments>=2.19,<3
 waitress>=3,<4
 Frozen-Flask>=1,<2
+Pillow>=11,<14

@@ -6,6 +6,10 @@
     <a href="{{ url_for('home', category=section) }}">{{ group.name }}</a> {{ icon('chevron-right') }}
     {% if doc.pdf %}<h1>{{ doc.title }}</h1>{% else %}<strong>{{ doc.code }} {{ doc.title }}</strong>{% endif %}
     {{ source(doc) }}
+    {% if doc.pdf_id and not doc.pdf %}
+    <a class="original" href="{{ url_for('pdf', key=doc.pdf_id) }}" target="_blank" rel="noopener"
+       aria-label="Открыть оригинал в PDF" title="Открыть оригинал в PDF">PDF</a>
+    {% endif %}
     {{ bookmark(doc) }}
   </nav>
   {% if doc.pdf %}

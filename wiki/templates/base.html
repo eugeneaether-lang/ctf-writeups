@@ -2,7 +2,8 @@
   <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#{{ name }}"/></svg>
 {%- endmacro %}
 {% macro bookmark(doc) -%}
-  <button class="bookmark" data-id="{{ doc.id }}" type="button" aria-pressed="false"
+  {# Bookmarks saved before the migration use the original PDF path. #}
+  <button class="bookmark" data-id="{{ doc.pdf_id or doc.id }}" type="button" aria-pressed="false"
           aria-label="В избранное · {{ doc.title }}" title="В избранное">{{ icon('bookmark') }}</button>
 {%- endmacro %}
 {% macro source(doc, compact=false) -%}
