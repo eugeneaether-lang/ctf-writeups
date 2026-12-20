@@ -3,19 +3,19 @@
 {% set symbols = {'web':'globe','crypto':'lock-keyhole','reverse':'cpu','stego':'image',
                   'osint':'scan-eye','pwn':'terminal','forensics':'fingerprint','misc':'gamepad-2','ai':'brain-circuit'} %}
 {% set grid = not section and not view %}
-<section class="hero" data-enter>
+<section class="hero">
   <div class="wrap"><div class="hero-text">
     <div class="eyebrow">DataCity <span>//</span> BSUIR CTF 2026</div>
-    <h1>Библиотека райтапов<span>_</span></h1>
+    <h1>Библиотека райтапов<span aria-hidden="true">_</span></h1>
     <div id="stats">
       {{ icon('file-text') }} {{ total | plural }} <i></i>
       {{ icon('layers') }} {{ groups|length|plural('направление направления направлений') }}
     </div>
     <label class="search">
       {{ icon('search') }}
-      <input type="search" autocomplete="off" aria-label="Поиск райтапов"
-             placeholder="{{ 'Поиск в избранном' if view == 'saved' else 'Поиск в ' ~ groups[section].name if section else 'Название, код или направление' }}">
-      <kbd>/</kbd>
+      <input type="search" name="q" autocomplete="off" spellcheck="false" aria-label="Поиск райтапов" aria-keyshortcuts="/"
+             placeholder="{{ 'Поиск в избранном' if view == 'saved' else 'Поиск в ' ~ groups[section].name if section else 'Название, код или направление' }}…">
+      <kbd aria-hidden="true">/</kbd>
     </label>
   </div></div>
 </section>
@@ -26,7 +26,7 @@
       <h2>
         <span id="heading">{{ groups[section].name if section else 'Избранное' if view == 'saved' else 'Направления' if grid else 'Все райтапы' }}</span>
         {% if section %}<small>{{ groups[section].venue }}</small>{% endif %}
-        <output aria-live="polite"></output>
+        <output aria-label="Количество райтапов" aria-atomic="true">{% if section %}{{ groups[section].docs|length }}{% elif view == 'list' %}{{ total }}{% endif %}</output>
       </h2>
       {% if view != 'saved' %}
       <div class="switch">
@@ -53,7 +53,8 @@
       {% endfor %}
     </div>
     {% endif %}
-    <div class="list" {% if grid %}hidden{% endif %}>
+    {% if view == 'saved' %}<noscript>Чтобы открыть избранное, включите JavaScript в браузере.</noscript>{% endif %}
+    <div class="list" {% if grid or view == 'saved' %}hidden{% endif %}>
       {% for key, group in groups.items() if not section or key == section %}
       {% for doc in group.docs %}
       <div class="row" data-cat="{{ group.name|lower }}" data-search="{{ group.name }} {{ group.venue }} {{ doc.file.stem }} {{ doc.alias }}">
@@ -68,7 +69,7 @@
       </div>
       {% endfor %}
       {% endfor %}
-      <p class="empty" hidden></p>
+      <p class="empty" tabindex="-1" hidden></p>
     </div>
   </div>
 </section>

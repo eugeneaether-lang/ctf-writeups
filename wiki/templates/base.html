@@ -21,7 +21,9 @@
   <meta name="theme-color" content="#060912">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
-  {% set title = (doc.title ~ ' · ' ~ group.name if doc else 'Библиотека райтапов') ~ ' — BSUIR CTF' %}
+  {% set page = doc.title ~ ' · ' ~ group.name if doc else groups[section].name if section else
+                'Избранное' if view == 'saved' else 'Все райтапы' if view == 'list' else 'Библиотека райтапов' %}
+  {% set title = page ~ ' — BSUIR CTF' %}
   {% set description = 'Райтапы BSUIR CTF 2026 по направлениям и площадкам DataCity.' %}
   <title>{{ title }}</title>
   <meta name="description" content="{{ description }}">
@@ -30,14 +32,21 @@
   <meta property="og:type" content="{{ 'article' if doc else 'website' }}">
   <meta property="og:image" content="{{ url_for('static', filename='datacity.webp', _external=true) }}">
   <link rel="icon" href="{{ url_for('static', filename='brand/bsuir-ctf-favicon.svg') }}">
+  {% for font in ('golostext', 'exo2') %}
+  <link rel="preload" href="{{ url_for('static', filename='fonts/' ~ font ~ '.woff2') }}" as="font" type="font/woff2" crossorigin>
+  {% endfor %}
+  {% if not doc %}
+  <link rel="preload" href="{{ url_for('static', filename='datacity.webp') }}" as="image">
+  <script>if (new URLSearchParams(location.search).get('q')) document.documentElement.classList.add('filtering')</script>
+  {% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='wiki.css') }}">
-  <script defer src="{{ url_for('static', filename='wiki.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='wiki.js') }}" onerror="document.documentElement.classList.remove('filtering')"></script>
 </head>
 <body>
   <header class="nav">
     <nav class="wrap" aria-label="Основное меню">
       <a class="skip" href="#main">К содержимому</a>
-      <a class="brand" href="{{ url_for('home') }}">
+      <a class="brand" href="{{ url_for('home') }}" translate="no">
         <img width="165" height="20" src="{{ url_for('static', filename='brand/bsuir-ctf.svg') }}" alt="BSUIR CTF">
         <span>Wiki</span>
       </a>
@@ -55,6 +64,6 @@
       </a>
     </nav>
   </header>
-  <main id="main">{% block content %}{% endblock %}</main>
+  <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
 </body>
 </html>

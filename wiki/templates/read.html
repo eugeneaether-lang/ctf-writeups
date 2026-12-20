@@ -4,7 +4,7 @@
   <nav class="crumbs" aria-label="Путь к райтапу">
     <a href="{{ url_for('home') }}">Каталог</a> {{ icon('chevron-right') }}
     <a href="{{ url_for('home', category=section) }}">{{ group.name }}</a> {{ icon('chevron-right') }}
-    <strong>{{ doc.code }} {{ doc.title }}</strong>
+    {% if doc.pdf %}<h1>{{ doc.title }}</h1>{% else %}<strong>{{ doc.code }} {{ doc.title }}</strong>{% endif %}
     {{ source(doc) }}
     {{ bookmark(doc) }}
   </nav>
@@ -18,7 +18,7 @@
   {% else %}
     <div class="paper">
       {% if toc %}
-      <details class="toc" open>
+      <details class="toc">
         <summary>На этой странице</summary>
         {% for anchor, label in toc %}<a href="#{{ anchor }}">{{ label }}</a>{% endfor %}
       </details>
