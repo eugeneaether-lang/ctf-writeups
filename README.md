@@ -25,8 +25,8 @@
 | [**PWN**](writeups/kollektor-pwn/README.md) · Коллектор | 2 |
 | [**Forensics**](writeups/kiber-morg-forensics/README.md) · Кибер-морг | 2 |
 | [**MISC**](writeups/arkada-misc/README.md) · Аркада | 3 |
-| [**AI**](writeups/synapse-ai/README.md) · Лаборатория «Synapse» (внешние сервисы) | — |
-| **Всего** | **36** |
+| [**AI**](writeups/synapse-ai/README.md) · Лаборатория «Synapse» | 4 |
+| **Всего** | **40** |
 
 > [!CAUTION]
 > [Веб-задания](challenges/web/) содержат намеренные уязвимости. Запускайте их только локально в изолированной среде и не используйте настоящие пароли.
